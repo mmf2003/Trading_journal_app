@@ -1,47 +1,54 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { calculateTrade } from "../../entities/trade/lib/calculateTrade";
+import { useAppSelector } from "../../app/store/hooks";
+
+import { createTrade } from "../../entities/trade/lib/createTrade";
+
 import { tradeSchema } from "../../entities/trade/model/tradeSchema";
+
+import { TRADING_INSTRUMENTS, getInstrument } from "../../entities/trade/model/instruments";
+
+import { TRADE_DEFAULT_VALUES } from "../../entities/trade/model/defaultValues";
+
 import type { TradeFormValues } from "../../entities/trade/model/types";
+
+import { TradeNumberField } from "./TradeNumberField";
 
 import "./TradeForm.css";
 
 export function TradeForm() {
+    const settings = useAppSelector((state) => state.settings);
+
     const {
         register,
         handleSubmit,
         reset,
+        setValue,
         formState: { errors, isSubmitting },
     } = useForm<TradeFormValues>({
         resolver: zodResolver(tradeSchema),
+
         defaultValues: {
-            symbol: "",
-            direction: "long",
-            commission: 0,
-            strategy: "",
-            notes: "",
+            ...TRADE_DEFAULT_VALUES,
+            accountBalance: settings.initialBalance,
         },
     });
 
     function handleCreateTrade(data: TradeFormValues) {
-        const calculations = calculateTrade(data);
-
-        const trade = {
+        const trade = createTrade({
             ...data,
-            ...calculations,
-        };
+            accountId: "default-account",
+            accountCurrency: settings.currency,
+        });
 
         console.log("Created trade:", trade);
     }
 
     function handleResetForm() {
         reset({
-            symbol: "",
-            direction: "long",
-            commission: 0,
-            strategy: "",
-            notes: "",
+            ...TRADE_DEFAULT_VALUES,
+            accountBalance: settings.initialBalance,
         });
     }
 
@@ -54,8 +61,7 @@ export function TradeForm() {
                     <h2>Add new trade</h2>
 
                     <p className="trade-form__description">
-                        Record the execution, risk management and additional information about your
-                        completed trade.
+                        Record your trade execution, risk management and trading psychology.
                     </p>
                 </div>
 
@@ -79,13 +85,16 @@ export function TradeForm() {
                 </div>
             </header>
 
+            {/* Trade details */}
+
             <section className="trade-form__section">
                 <div className="trade-form__section-header">
                     <div className="trade-form__section-icon">01</div>
 
                     <div>
                         <h3>Trade details</h3>
-                        <p>Enter the instrument, direction and execution details.</p>
+
+                        <p>Instrument and execution details.</p>
                     </div>
                 </div>
 
@@ -93,13 +102,30 @@ export function TradeForm() {
                     <div className="trade-form__field">
                         <label htmlFor="symbol">Instrument</label>
 
-                        <input
+                        <select
                             id="symbol"
-                            type="text"
-                            placeholder="XAUUSD"
-                            autoComplete="off"
-                            {...register("symbol")}
-                        />
+                            {...register("symbol", {
+                                onChange: (event) => {
+                                    const instrument = getInstrument(event.target.value);
+
+                                    if (instrument) {
+                                        setValue("contractSize", instrument.contractSize, {
+                                            shouldValidate: true,
+                                        });
+                                    }
+                                },
+                            })}
+                        >
+                            <option value="">Select instrument</option>
+
+                            {TRADING_INSTRUMENTS.map((instrument) => (
+                                <option key={instrument.symbol} value={instrument.symbol}>
+                                    {instrument.symbol}
+                                    {" — "}
+                                    {instrument.name}
+                                </option>
+                            ))}
+                        </select>
 
                         {errors.symbol && (
                             <span className="trade-form__error">{errors.symbol.message}</span>
@@ -111,88 +137,45 @@ export function TradeForm() {
 
                         <select id="direction" {...register("direction")}>
                             <option value="long">Long</option>
+
                             <option value="short">Short</option>
                         </select>
-
-                        {errors.direction && (
-                            <span className="trade-form__error">{errors.direction.message}</span>
-                        )}
                     </div>
 
-                    <div className="trade-form__field">
-                        <label htmlFor="entryPrice">Entry price</label>
+                    <TradeNumberField
+                        name="entryPrice"
+                        label="Entry price"
+                        placeholder="2650"
+                        registration={register("entryPrice", { valueAsNumber: true })}
+                        error={errors.entryPrice?.message}
+                    />
 
-                        <input
-                            id="entryPrice"
-                            type="number"
-                            step="any"
-                            placeholder="3350.50"
-                            {...register("entryPrice", {
-                                valueAsNumber: true,
-                            })}
-                        />
+                    <TradeNumberField
+                        name="exitPrice"
+                        label="Exit price"
+                        placeholder="2665"
+                        registration={register("exitPrice", { valueAsNumber: true })}
+                        error={errors.exitPrice?.message}
+                    />
 
-                        {errors.entryPrice && (
-                            <span className="trade-form__error">{errors.entryPrice.message}</span>
-                        )}
-                    </div>
+                    <TradeNumberField
+                        name="positionSize"
+                        label="Position size (lots)"
+                        placeholder="0.1"
+                        registration={register("positionSize", { valueAsNumber: true })}
+                        error={errors.positionSize?.message}
+                    />
 
-                    <div className="trade-form__field">
-                        <label htmlFor="exitPrice">Exit price</label>
-
-                        <input
-                            id="exitPrice"
-                            type="number"
-                            step="any"
-                            placeholder="3375.20"
-                            {...register("exitPrice", {
-                                valueAsNumber: true,
-                            })}
-                        />
-
-                        {errors.exitPrice && (
-                            <span className="trade-form__error">{errors.exitPrice.message}</span>
-                        )}
-                    </div>
-
-                    <div className="trade-form__field">
-                        <label htmlFor="positionSize">Position size</label>
-
-                        <input
-                            id="positionSize"
-                            type="number"
-                            step="any"
-                            placeholder="1"
-                            {...register("positionSize", {
-                                valueAsNumber: true,
-                            })}
-                        />
-
-                        {errors.positionSize && (
-                            <span className="trade-form__error">{errors.positionSize.message}</span>
-                        )}
-                    </div>
-
-                    <div className="trade-form__field">
-                        <label htmlFor="commission">Commission</label>
-
-                        <input
-                            id="commission"
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="0"
-                            {...register("commission", {
-                                valueAsNumber: true,
-                            })}
-                        />
-
-                        {errors.commission && (
-                            <span className="trade-form__error">{errors.commission.message}</span>
-                        )}
-                    </div>
+                    <TradeNumberField
+                        name="contractSize"
+                        label="Contract size"
+                        registration={register("contractSize", { valueAsNumber: true })}
+                        error={errors.contractSize?.message}
+                    />
                 </div>
             </section>
+
+            {/* Risk management */}
 
             <section className="trade-form__section">
                 <div className="trade-form__section-header">
@@ -200,56 +183,84 @@ export function TradeForm() {
 
                     <div>
                         <h3>Risk management</h3>
-                        <p>Define the protection and target levels for the trade.</p>
+
+                        <p>Protection levels and account risk.</p>
                     </div>
                 </div>
 
                 <div className="trade-form__grid">
-                    <div className="trade-form__field">
-                        <label htmlFor="stopLoss">Stop loss</label>
+                    <TradeNumberField
+                        name="stopLoss"
+                        label="Initial stop loss"
+                        placeholder="2645"
+                        registration={register("stopLoss", { valueAsNumber: true })}
+                        error={errors.stopLoss?.message}
+                    />
 
-                        <input
-                            id="stopLoss"
-                            type="number"
-                            step="any"
-                            placeholder="3338.00"
-                            {...register("stopLoss", {
-                                valueAsNumber: true,
-                            })}
-                        />
+                    <TradeNumberField
+                        name="takeProfit"
+                        label="Initial take profit"
+                        placeholder="2670"
+                        registration={register("takeProfit", { valueAsNumber: true })}
+                        error={errors.takeProfit?.message}
+                    />
 
-                        {errors.stopLoss && (
-                            <span className="trade-form__error">{errors.stopLoss.message}</span>
-                        )}
-                    </div>
+                    <TradeNumberField
+                        name="accountBalance"
+                        label={`Balance before trade (${settings.currency})`}
+                        registration={register("accountBalance", { valueAsNumber: true })}
+                        error={errors.accountBalance?.message}
+                    />
 
-                    <div className="trade-form__field">
-                        <label htmlFor="takeProfit">Take profit</label>
-
-                        <input
-                            id="takeProfit"
-                            type="number"
-                            step="any"
-                            placeholder="3380.00"
-                            {...register("takeProfit", {
-                                valueAsNumber: true,
-                            })}
-                        />
-
-                        {errors.takeProfit && (
-                            <span className="trade-form__error">{errors.takeProfit.message}</span>
-                        )}
-                    </div>
+                    <TradeNumberField
+                        name="conversionRate"
+                        label={`Quote currency to ${settings.currency} rate`}
+                        registration={register("conversionRate", { valueAsNumber: true })}
+                        error={errors.conversionRate?.message}
+                    />
                 </div>
             </section>
+
+            {/* Trading costs */}
 
             <section className="trade-form__section">
                 <div className="trade-form__section-header">
                     <div className="trade-form__section-icon">03</div>
 
                     <div>
+                        <h3>Trading costs</h3>
+
+                        <p>Commission and overnight swap.</p>
+                    </div>
+                </div>
+
+                <div className="trade-form__grid">
+                    <TradeNumberField
+                        name="commission"
+                        label={`Commission (${settings.currency})`}
+                        registration={register("commission", { valueAsNumber: true })}
+                        error={errors.commission?.message}
+                    />
+
+                    <TradeNumberField
+                        name="swap"
+                        label={`Swap (${settings.currency})`}
+                        registration={register("swap", { valueAsNumber: true })}
+                        error={errors.swap?.message}
+                    />
+                </div>
+            </section>
+
+            {/* Trade context */}
+
+            <section className="trade-form__section">
+                <div className="trade-form__section-header">
+                    <div className="trade-form__section-icon">04</div>
+
+                    <div>
                         <h3>Trade context</h3>
-                        <p>Add the strategy, execution time and personal notes.</p>
+
+                        <p>Strategy, setup and execution time.</p>
                     </div>
                 </div>
 
@@ -257,17 +268,35 @@ export function TradeForm() {
                     <div className="trade-form__field">
                         <label htmlFor="strategy">Strategy</label>
 
-                        <input
-                            id="strategy"
-                            type="text"
-                            placeholder="Turtle Soup"
-                            autoComplete="off"
-                            {...register("strategy")}
-                        />
+                        <input id="strategy" placeholder="SMC" {...register("strategy")} />
 
                         {errors.strategy && (
                             <span className="trade-form__error">{errors.strategy.message}</span>
                         )}
+                    </div>
+
+                    <div className="trade-form__field">
+                        <label htmlFor="setup">Setup</label>
+
+                        <input id="setup" placeholder="Imbalance + FVG" {...register("setup")} />
+
+                        {errors.setup && (
+                            <span className="trade-form__error">{errors.setup.message}</span>
+                        )}
+                    </div>
+
+                    <div className="trade-form__field">
+                        <label htmlFor="session">Trading session</label>
+
+                        <select id="session" {...register("session")}>
+                            <option value="asian">Asian</option>
+
+                            <option value="london">London</option>
+
+                            <option value="new-york">New York</option>
+
+                            <option value="other">Other</option>
+                        </select>
                     </div>
 
                     <div className="trade-form__field">
@@ -289,6 +318,55 @@ export function TradeForm() {
                             <span className="trade-form__error">{errors.closedAt.message}</span>
                         )}
                     </div>
+                </div>
+            </section>
+
+            {/* Trading psychology */}
+
+            <section className="trade-form__section">
+                <div className="trade-form__section-header">
+                    <div className="trade-form__section-icon">05</div>
+
+                    <div>
+                        <h3>Trading psychology</h3>
+
+                        <p>Review emotions and trading discipline.</p>
+                    </div>
+                </div>
+
+                <div className="trade-form__grid">
+                    <div className="trade-form__field">
+                        <label htmlFor="emotion">Emotional state</label>
+
+                        <select id="emotion" {...register("emotion")}>
+                            <option value="neutral">Neutral</option>
+
+                            <option value="calm">Calm</option>
+
+                            <option value="confident">Confident</option>
+
+                            <option value="fear">Fear</option>
+
+                            <option value="greed">Greed</option>
+
+                            <option value="fomo">FOMO</option>
+
+                            <option value="revenge">Revenge trading</option>
+                        </select>
+                    </div>
+
+                    <div className="trade-form__field">
+                        <label htmlFor="followedPlan">Trading plan</label>
+
+                        <label className="trade-form__checkbox">
+                            <input
+                                id="followedPlan"
+                                type="checkbox"
+                                {...register("followedPlan")}
+                            />
+                            Followed my trading plan
+                        </label>
+                    </div>
 
                     <div className="trade-form__field trade-form__field--full">
                         <label htmlFor="notes">Notes</label>
@@ -308,7 +386,7 @@ export function TradeForm() {
             </section>
 
             <footer className="trade-form__footer">
-                <p>Review the entered information before saving the trade.</p>
+                <p>Review all trade information before saving.</p>
 
                 <div className="trade-form__actions">
                     <button

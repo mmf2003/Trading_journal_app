@@ -1,63 +1,46 @@
-import type {
-    TradeCalculations,
-    TradeFormValues,
-} from "../model/types";
+import type { TradeCalculations, TradeFormValues } from "../model/types";
 
-function round(value: number, decimals = 2): number {
-    const multiplier = 10 ** decimals;
+import { calculateTradeMetrics } from "./calculateTradeMetrics";
 
-    return Math.round((value + Number.EPSILON) * multiplier) / multiplier;
-}
+export function calculateTrade(trade: TradeFormValues): TradeCalculations {
+    const metrics = calculateTradeMetrics({
+        direction: trade.direction,
 
-export function calculateTrade(
-    trade: TradeFormValues,
-): TradeCalculations {
-    const directionMultiplier = trade.direction === "long" ? 1 : -1;
+        entryPrice: trade.entryPrice,
+        exitPrice: trade.exitPrice,
 
-    const priceDifference =
-        (trade.exitPrice - trade.entryPrice) * directionMultiplier;
+        positionSize: trade.positionSize,
+        contractSize: trade.contractSize,
 
-    const grossPnl = priceDifference * trade.positionSize;
+        stopLoss: trade.stopLoss,
+        takeProfit: trade.takeProfit,
 
-    const netPnl = grossPnl - trade.commission;
+        commission: trade.commission,
+        swap: trade.swap,
 
-    const positionValue = trade.entryPrice * trade.positionSize;
+        accountBalance: trade.accountBalance,
+        conversionRate: trade.conversionRate,
 
-    const resultPercent =
-        positionValue > 0 ? (netPnl / positionValue) * 100 : 0;
-
-    const stopDistance = Math.abs(trade.entryPrice - trade.stopLoss);
-
-    const riskAmount = stopDistance * trade.positionSize;
-
-    const rewardDistance = Math.abs(
-        trade.takeProfit - trade.entryPrice,
-    );
-
-    const riskReward =
-        stopDistance > 0 ? rewardDistance / stopDistance : null;
-
-    const openedAt = new Date(trade.openedAt);
-    const closedAt = new Date(trade.closedAt);
-
-    const durationMinutes =
-        !Number.isNaN(openedAt.getTime()) &&
-        !Number.isNaN(closedAt.getTime())
-            ? Math.max(
-                  0,
-                  Math.round(
-                      (closedAt.getTime() - openedAt.getTime()) / 60_000,
-                  ),
-              )
-            : 0;
+        entryDate: trade.openedAt,
+        exitDate: trade.closedAt,
+    });
 
     return {
-        grossPnl: round(grossPnl),
-        netPnl: round(netPnl),
-        resultPercent: round(resultPercent),
-        riskAmount: round(riskAmount),
-        riskReward:
-            riskReward === null ? null : round(riskReward),
-        durationMinutes,
+        grossPnl: metrics.grossPnl,
+        netPnl: metrics.netPnl,
+
+        resultPercent: metrics.pnlPercent,
+
+        riskAmount: metrics.riskAmount,
+        riskPercent: metrics.riskPercent,
+
+        rewardAmount: metrics.rewardAmount,
+        riskReward: metrics.riskRewardRatio,
+
+        rMultiple: metrics.rMultiple,
+
+        durationMinutes: metrics.durationMinutes,
+
+        result: metrics.result,
     };
 }
