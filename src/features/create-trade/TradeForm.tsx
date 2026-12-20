@@ -1,9 +1,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
-import { useAppSelector } from "../../app/store/hooks";
+import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
-import { createTrade } from "../../entities/trade/lib/createTrade";
+import { addTrade, fetchTrades } from "../../entities/trade/model/tradesThunks";
+import {
+    selectTradesError,
+    selectTradesLoaded,
+    selectTradesLoading,
+} from "../../entities/trade/model/selectors";
+
+import { getApiErrorMessage } from "../../shared/api";
 
 import { tradeSchema } from "../../entities/trade/model/tradeSchema";
 
@@ -18,13 +27,20 @@ import { TradeNumberField } from "./TradeNumberField";
 import "./TradeForm.css";
 
 export function TradeForm() {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+
     const settings = useAppSelector((state) => state.settings);
+    const isLoaded = useAppSelector(selectTradesLoaded);
+    const isLoading = useAppSelector(selectTradesLoading);
+    const loadError = useAppSelector(selectTradesError);
 
     const {
         register,
         handleSubmit,
         reset,
         setValue,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<TradeFormValues>({
         resolver: zodResolver(tradeSchema),
@@ -35,14 +51,41 @@ export function TradeForm() {
         },
     });
 
-    function handleCreateTrade(data: TradeFormValues) {
-        const trade = createTrade({
-            ...data,
-            accountId: "default-account",
-            accountCurrency: settings.currency,
-        });
+    const isBusy = isSubmitting || isLoading;
 
-        console.log("Created trade:", trade);
+    const canSubmit = isLoaded && !isBusy;
+
+    async function handleCreateTrade(data: TradeFormValues) {
+        if (!isLoaded || isLoading) return;
+
+        try {
+            await dispatch(
+                addTrade({
+                    ...data,
+                    accountId: "default-account",
+                    accountCurrency: settings.currency,
+                }),
+            ).unwrap();
+
+            handleResetForm();
+
+            if (settings.notificationsEnabled) {
+                toast.success("Trade saved successfully.");
+            }
+
+            navigate("/trades", { replace: true });
+        } catch (error) {
+            const message = typeof error === "string" ? error : getApiErrorMessage(error);
+
+            setError("root.server", {
+                type: "server",
+                message,
+            });
+
+            if (settings.notificationsEnabled) {
+                toast.error(message);
+            }
+        }
     }
 
     function handleResetForm() {
@@ -70,7 +113,7 @@ export function TradeForm() {
                         className="trade-form__button trade-form__button--secondary"
                         type="button"
                         onClick={handleResetForm}
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                     >
                         Clear
                     </button>
@@ -78,12 +121,31 @@ export function TradeForm() {
                     <button
                         className="trade-form__button trade-form__button--primary"
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={!canSubmit}
                     >
-                        {isSubmitting ? "Saving..." : "Save trade"}
+                        {isSubmitting
+                            ? "Saving..."
+                            : !isLoaded && !loadError
+                              ? "Loading..."
+                              : "Save trade"}
                     </button>
                 </div>
             </header>
+
+            {!isLoaded && loadError && (
+                <div className="trade-form__notice" role="alert">
+                    <span>{loadError}</span>
+
+                    <button
+                        className="trade-form__button trade-form__button--secondary"
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => void dispatch(fetchTrades())}
+                    >
+                        Retry
+                    </button>
+                </div>
+            )}
 
             {/* Trade details */}
 
@@ -385,6 +447,12 @@ export function TradeForm() {
                 </div>
             </section>
 
+            {errors.root?.server?.message && (
+                <div className="trade-form__notice" role="alert">
+                    {errors.root.server.message}
+                </div>
+            )}
+
             <footer className="trade-form__footer">
                 <p>Review all trade information before saving.</p>
 
@@ -393,7 +461,7 @@ export function TradeForm() {
                         className="trade-form__button trade-form__button--secondary"
                         type="button"
                         onClick={handleResetForm}
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                     >
                         Clear form
                     </button>
@@ -401,9 +469,13 @@ export function TradeForm() {
                     <button
                         className="trade-form__button trade-form__button--primary"
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={!canSubmit}
                     >
-                        {isSubmitting ? "Saving..." : "Save trade"}
+                        {isSubmitting
+                            ? "Saving..."
+                            : !isLoaded && !loadError
+                              ? "Loading..."
+                              : "Save trade"}
                     </button>
                 </div>
             </footer>

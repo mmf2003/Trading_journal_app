@@ -46,9 +46,7 @@ export function Sidebar() {
                         key={item.path}
                         to={item.path}
                         className={({ isActive }) =>
-                            isActive
-                                ? "sidebar__link sidebar__link--active"
-                                : "sidebar__link"
+                            isActive ? "sidebar__link sidebar__link--active" : "sidebar__link"
                         }
                     >
                         {item.label}

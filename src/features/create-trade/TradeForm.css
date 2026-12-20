@@ -409,3 +409,20 @@
     background: #111827;
     color: #e2e8f0;
 }
+
+.trade-form__notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    border: 1px solid #9f1239;
+    border-radius: 12px;
+    color: #fda4af;
+    background: #3b1325;
+    font-size: 14px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,130 @@
+.trades-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #f8fafc;
+    text-align: left;
+}
+
+.trades-page__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.trades-page__header h2 {
+    margin: 0 0 8px;
+    color: #f8fafc;
+    font-size: 28px;
+}
+
+.trades-page__header p,
+.trades-page__notice p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.trades-page__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.trades-page__button:hover {
+    background: #1d4ed8;
+}
+
+.trades-page__panel,
+.trades-page__notice {
+    min-width: 0;
+    border: 1px solid #21304a;
+    border-radius: 16px;
+    background: #0f172a;
+}
+
+.trades-page__notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 36px 20px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.trades-page__notice h3 {
+    margin: 0;
+}
+
+.trades-page__count {
+    padding: 18px;
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.trades-page__table-wrapper {
+    overflow-x: auto;
+}
+
+.trades-page__table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #e2e8f0;
+    font-size: 14px;
+}
+
+.trades-page__table th,
+.trades-page__table td {
+    padding: 16px 18px;
+    border-top: 1px solid #21304a;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.trades-page__table th {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.trades-page__direction {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.trades-page__direction--long {
+    background: rgba(34, 197, 94, 0.13);
+    color: #4ade80;
+}
+
+.trades-page__direction--short {
+    background: rgba(244, 63, 94, 0.13);
+    color: #fb7185;
+}
+
+.trades-page__pnl--win {
+    color: #4ade80;
+}
+
+.trades-page__pnl--loss {
+    color: #fb7185;
+}
+
+.trades-page__pnl--breakeven {
+    color: #94a3b8;
+}
