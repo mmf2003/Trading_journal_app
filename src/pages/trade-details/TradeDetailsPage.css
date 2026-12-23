@@ -41,6 +41,8 @@
 
 .trade-details__badges {
     display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -174,4 +176,13 @@
     .trade-details__card {
         padding: 16px;
     }
+}
+
+.trade-details__edit {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
 }

@@ -1,4 +1,5 @@
-import { useLocation } from "react-router-dom";
+import { matchPath, useLocation } from "react-router-dom";
+
 import "./Header.css";
 
 const pageTitles: Record<string, string> = {
@@ -14,12 +15,19 @@ const pageTitles: Record<string, string> = {
 export function Header() {
     const location = useLocation();
 
-    const title = pageTitles[location.pathname] ?? "Trading Journal";
+    const title =
+        pageTitles[location.pathname] ??
+        (matchPath("/trades/:id/edit", location.pathname)
+            ? "Edit Trade"
+            : matchPath("/trades/:id", location.pathname)
+              ? "Trade Details"
+              : "Trading Journal");
 
     return (
         <header className="header">
             <div>
                 <p className="header__eyebrow">Trading performance</p>
+
                 <h1 className="header__title">{title}</h1>
             </div>
 
@@ -28,6 +36,7 @@ export function Header() {
 
                 <span className="header__user">
                     <strong>Alexandr</strong>
+
                     <small>Trader</small>
                 </span>
             </button>

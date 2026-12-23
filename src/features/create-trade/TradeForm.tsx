@@ -1,11 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
-import { addTrade, fetchTrades } from "../../entities/trade/model/tradesThunks";
+import { addTrade, editTrade, fetchTrades } from "../../entities/trade/model/tradesThunks";
+
 import {
     selectTradesError,
     selectTradesLoaded,
@@ -20,60 +21,108 @@ import { TRADING_INSTRUMENTS, getInstrument } from "../../entities/trade/model/i
 
 import { TRADE_DEFAULT_VALUES } from "../../entities/trade/model/defaultValues";
 
-import type { TradeFormValues } from "../../entities/trade/model/types";
+import type { Trade, TradeFormValues } from "../../entities/trade/model/types";
+
+import { getTradeFormValues, normalizeEditValues } from "./tradeFormValues";
 
 import { TradeNumberField } from "./TradeNumberField";
 
 import "./TradeForm.css";
 
-export function TradeForm() {
+interface TradeFormProps {
+    trade?: Trade;
+}
+
+export function TradeForm({ trade }: TradeFormProps) {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
 
     const settings = useAppSelector((state) => state.settings);
+
+    const currency = trade?.accountCurrency ?? settings.currency;
+
+    const detailsPath = trade ? `/trades/${encodeURIComponent(trade.id)}` : "/trades";
+
     const isLoaded = useAppSelector(selectTradesLoaded);
     const isLoading = useAppSelector(selectTradesLoading);
     const loadError = useAppSelector(selectTradesError);
 
     const {
         register,
+        control,
         handleSubmit,
         reset,
         setValue,
         setError,
         formState: { errors, isSubmitting },
     } = useForm<TradeFormValues>({
-        resolver: zodResolver(tradeSchema),
+        resolver: (values, context, options) =>
+            zodResolver(tradeSchema)(
+                trade ? normalizeEditValues(values, trade) : values,
+                context,
+                options,
+            ),
 
-        defaultValues: {
-            ...TRADE_DEFAULT_VALUES,
-            accountBalance: settings.initialBalance,
-        },
+        defaultValues: trade
+            ? getTradeFormValues(trade)
+            : {
+                  ...TRADE_DEFAULT_VALUES,
+                  accountBalance: settings.initialBalance,
+              },
     });
 
     const isBusy = isSubmitting || isLoading;
 
     const canSubmit = isLoaded && !isBusy;
 
-    async function handleCreateTrade(data: TradeFormValues) {
+    const submitLabel = isSubmitting
+        ? "Saving..."
+        : !isLoaded && !loadError
+          ? "Loading..."
+          : trade
+            ? "Save changes"
+            : "Save trade";
+
+    async function handleSaveTrade(data: TradeFormValues) {
         if (!isLoaded || isLoading) return;
 
         try {
-            await dispatch(
-                addTrade({
-                    ...data,
-                    accountId: "default-account",
-                    accountCurrency: settings.currency,
-                }),
-            ).unwrap();
+            if (trade) {
+                await dispatch(
+                    editTrade({
+                        id: trade.id,
 
-            handleResetForm();
+                        changes: {
+                            ...data,
 
-            if (settings.notificationsEnabled) {
-                toast.success("Trade saved successfully.");
+                            strategy:
+                                data.strategy || (trade.strategy === undefined ? undefined : ""),
+
+                            setup: data.setup || (trade.setup === undefined ? undefined : ""),
+
+                            notes: data.notes || (trade.notes === undefined ? undefined : ""),
+                        },
+                    }),
+                ).unwrap();
+            } else {
+                await dispatch(
+                    addTrade({
+                        ...data,
+
+                        accountId: "default-account",
+
+                        accountCurrency: currency,
+                    }),
+                ).unwrap();
+
+                handleResetForm();
             }
 
-            navigate("/trades", { replace: true });
+            if (settings.notificationsEnabled) {
+                toast.success(trade ? "Trade updated successfully." : "Trade saved successfully.");
+            }
+
+            navigate(detailsPath, { replace: true });
         } catch (error) {
             const message = typeof error === "string" ? error : getApiErrorMessage(error);
 
@@ -89,22 +138,28 @@ export function TradeForm() {
     }
 
     function handleResetForm() {
-        reset({
-            ...TRADE_DEFAULT_VALUES,
-            accountBalance: settings.initialBalance,
-        });
+        reset(
+            trade
+                ? getTradeFormValues(trade)
+                : {
+                      ...TRADE_DEFAULT_VALUES,
+                      accountBalance: settings.initialBalance,
+                  },
+        );
     }
 
     return (
-        <form className="trade-form" onSubmit={handleSubmit(handleCreateTrade)} noValidate>
+        <form className="trade-form" onSubmit={handleSubmit(handleSaveTrade)} noValidate>
             <header className="trade-form__header">
                 <div className="trade-form__heading">
                     <p className="trade-form__eyebrow">Trade management</p>
 
-                    <h2>Add new trade</h2>
+                    <h2>{trade ? "Edit trade" : "Add new trade"}</h2>
 
                     <p className="trade-form__description">
-                        Record your trade execution, risk management and trading psychology.
+                        {trade
+                            ? `Update your ${trade.symbol} trade and recalculate its performance.`
+                            : "Record your trade execution, risk management and trading psychology."}
                     </p>
                 </div>
 
@@ -112,10 +167,10 @@ export function TradeForm() {
                     <button
                         className="trade-form__button trade-form__button--secondary"
                         type="button"
-                        onClick={handleResetForm}
+                        onClick={trade ? () => navigate(detailsPath) : handleResetForm}
                         disabled={isBusy}
                     >
-                        Clear
+                        {trade ? "Cancel" : "Clear"}
                     </button>
 
                     <button
@@ -123,11 +178,7 @@ export function TradeForm() {
                         type="submit"
                         disabled={!canSubmit}
                     >
-                        {isSubmitting
-                            ? "Saving..."
-                            : !isLoaded && !loadError
-                              ? "Loading..."
-                              : "Save trade"}
+                        {submitLabel}
                     </button>
                 </div>
             </header>
@@ -180,6 +231,10 @@ export function TradeForm() {
                         >
                             <option value="">Select instrument</option>
 
+                            {trade && !getInstrument(trade.symbol) && (
+                                <option value={trade.symbol}>{trade.symbol}</option>
+                            )}
+
                             {TRADING_INSTRUMENTS.map((instrument) => (
                                 <option key={instrument.symbol} value={instrument.symbol}>
                                     {instrument.symbol}
@@ -208,7 +263,9 @@ export function TradeForm() {
                         name="entryPrice"
                         label="Entry price"
                         placeholder="2650"
-                        registration={register("entryPrice", { valueAsNumber: true })}
+                        registration={register("entryPrice", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.entryPrice?.message}
                     />
 
@@ -216,7 +273,9 @@ export function TradeForm() {
                         name="exitPrice"
                         label="Exit price"
                         placeholder="2665"
-                        registration={register("exitPrice", { valueAsNumber: true })}
+                        registration={register("exitPrice", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.exitPrice?.message}
                     />
 
@@ -224,14 +283,18 @@ export function TradeForm() {
                         name="positionSize"
                         label="Position size (lots)"
                         placeholder="0.1"
-                        registration={register("positionSize", { valueAsNumber: true })}
+                        registration={register("positionSize", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.positionSize?.message}
                     />
 
                     <TradeNumberField
                         name="contractSize"
                         label="Contract size"
-                        registration={register("contractSize", { valueAsNumber: true })}
+                        registration={register("contractSize", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.contractSize?.message}
                     />
                 </div>
@@ -255,7 +318,9 @@ export function TradeForm() {
                         name="stopLoss"
                         label="Initial stop loss"
                         placeholder="2645"
-                        registration={register("stopLoss", { valueAsNumber: true })}
+                        registration={register("stopLoss", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.stopLoss?.message}
                     />
 
@@ -263,21 +328,27 @@ export function TradeForm() {
                         name="takeProfit"
                         label="Initial take profit"
                         placeholder="2670"
-                        registration={register("takeProfit", { valueAsNumber: true })}
+                        registration={register("takeProfit", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.takeProfit?.message}
                     />
 
                     <TradeNumberField
                         name="accountBalance"
-                        label={`Balance before trade (${settings.currency})`}
-                        registration={register("accountBalance", { valueAsNumber: true })}
+                        label={`Balance before trade (${currency})`}
+                        registration={register("accountBalance", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.accountBalance?.message}
                     />
 
                     <TradeNumberField
                         name="conversionRate"
-                        label={`Quote currency to ${settings.currency} rate`}
-                        registration={register("conversionRate", { valueAsNumber: true })}
+                        label={`Quote currency to ${currency} rate`}
+                        registration={register("conversionRate", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.conversionRate?.message}
                     />
                 </div>
@@ -299,15 +370,19 @@ export function TradeForm() {
                 <div className="trade-form__grid">
                     <TradeNumberField
                         name="commission"
-                        label={`Commission (${settings.currency})`}
-                        registration={register("commission", { valueAsNumber: true })}
+                        label={`Commission (${currency})`}
+                        registration={register("commission", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.commission?.message}
                     />
 
                     <TradeNumberField
                         name="swap"
-                        label={`Swap (${settings.currency})`}
-                        registration={register("swap", { valueAsNumber: true })}
+                        label={`Swap (${currency})`}
+                        registration={register("swap", {
+                            valueAsNumber: true,
+                        })}
                         error={errors.swap?.message}
                     />
                 </div>
@@ -350,21 +425,35 @@ export function TradeForm() {
                     <div className="trade-form__field">
                         <label htmlFor="session">Trading session</label>
 
-                        <select id="session" {...register("session")}>
-                            <option value="asian">Asian</option>
+                        <Controller
+                            name="session"
+                            control={control}
+                            render={({ field }) => (
+                                <select id="session" {...field} value={field.value ?? ""}>
+                                    {trade && trade.session === undefined && (
+                                        <option value="" disabled>
+                                            Not specified
+                                        </option>
+                                    )}
 
-                            <option value="london">London</option>
-
-                            <option value="new-york">New York</option>
-
-                            <option value="other">Other</option>
-                        </select>
+                                    <option value="asian">Asian</option>
+                                    <option value="london">London</option>
+                                    <option value="new-york">New York</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            )}
+                        />
                     </div>
 
                     <div className="trade-form__field">
                         <label htmlFor="openedAt">Opened at</label>
 
-                        <input id="openedAt" type="datetime-local" {...register("openedAt")} />
+                        <input
+                            id="openedAt"
+                            type="datetime-local"
+                            step="0.001"
+                            {...register("openedAt")}
+                        />
 
                         {errors.openedAt && (
                             <span className="trade-form__error">{errors.openedAt.message}</span>
@@ -374,7 +463,12 @@ export function TradeForm() {
                     <div className="trade-form__field">
                         <label htmlFor="closedAt">Closed at</label>
 
-                        <input id="closedAt" type="datetime-local" {...register("closedAt")} />
+                        <input
+                            id="closedAt"
+                            type="datetime-local"
+                            step="0.001"
+                            {...register("closedAt")}
+                        />
 
                         {errors.closedAt && (
                             <span className="trade-form__error">{errors.closedAt.message}</span>
@@ -400,34 +494,69 @@ export function TradeForm() {
                     <div className="trade-form__field">
                         <label htmlFor="emotion">Emotional state</label>
 
-                        <select id="emotion" {...register("emotion")}>
-                            <option value="neutral">Neutral</option>
+                        <Controller
+                            name="emotion"
+                            control={control}
+                            render={({ field }) => (
+                                <select id="emotion" {...field} value={field.value ?? ""}>
+                                    {trade && trade.emotion === undefined && (
+                                        <option value="" disabled>
+                                            Not specified
+                                        </option>
+                                    )}
 
-                            <option value="calm">Calm</option>
-
-                            <option value="confident">Confident</option>
-
-                            <option value="fear">Fear</option>
-
-                            <option value="greed">Greed</option>
-
-                            <option value="fomo">FOMO</option>
-
-                            <option value="revenge">Revenge trading</option>
-                        </select>
+                                    <option value="neutral">Neutral</option>
+                                    <option value="calm">Calm</option>
+                                    <option value="confident">Confident</option>
+                                    <option value="fear">Fear</option>
+                                    <option value="greed">Greed</option>
+                                    <option value="fomo">FOMO</option>
+                                    <option value="revenge">Revenge trading</option>
+                                </select>
+                            )}
+                        />
                     </div>
 
                     <div className="trade-form__field">
                         <label htmlFor="followedPlan">Trading plan</label>
 
-                        <label className="trade-form__checkbox">
-                            <input
-                                id="followedPlan"
-                                type="checkbox"
-                                {...register("followedPlan")}
+                        {trade ? (
+                            <Controller
+                                name="followedPlan"
+                                control={control}
+                                render={({ field }) => (
+                                    <select
+                                        id="followedPlan"
+                                        {...field}
+                                        value={field.value === undefined ? "" : String(field.value)}
+                                        onChange={(event) =>
+                                            field.onChange(event.target.value === "true")
+                                        }
+                                    >
+                                        {trade.followedPlan === undefined && (
+                                            <option value="" disabled>
+                                                Not specified
+                                            </option>
+                                        )}
+
+                                        <option value="true">Followed my trading plan</option>
+
+                                        <option value="false">
+                                            Did not follow my trading plan
+                                        </option>
+                                    </select>
+                                )}
                             />
-                            Followed my trading plan
-                        </label>
+                        ) : (
+                            <label className="trade-form__checkbox">
+                                <input
+                                    id="followedPlan"
+                                    type="checkbox"
+                                    {...register("followedPlan")}
+                                />
+                                Followed my trading plan
+                            </label>
+                        )}
                     </div>
 
                     <div className="trade-form__field trade-form__field--full">
@@ -463,7 +592,7 @@ export function TradeForm() {
                         onClick={handleResetForm}
                         disabled={isBusy}
                     >
-                        Clear form
+                        {trade ? "Reset changes" : "Clear form"}
                     </button>
 
                     <button
@@ -471,11 +600,7 @@ export function TradeForm() {
                         type="submit"
                         disabled={!canSubmit}
                     >
-                        {isSubmitting
-                            ? "Saving..."
-                            : !isLoaded && !loadError
-                              ? "Loading..."
-                              : "Save trade"}
+                        {submitLabel}
                     </button>
                 </div>
             </footer>

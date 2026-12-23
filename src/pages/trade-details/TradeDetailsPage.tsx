@@ -3,13 +3,16 @@ import { format } from "date-fns";
 import { Link, useParams } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
+
 import {
     selectTradeById,
     selectTradesError,
     selectTradesLoaded,
     selectTradesLoading,
 } from "../../entities/trade/model/selectors";
+
 import { fetchTrades } from "../../entities/trade/model/tradesThunks";
+
 import type { DateFormat } from "../../features/settings/model/types";
 
 import "./TradeDetailsPage.css";
@@ -66,6 +69,7 @@ function DetailSection({ title, children }: { title: string; children: ReactNode
     return (
         <section className="trade-details__card" aria-label={title}>
             <h3>{title}</h3>
+
             <dl>{children}</dl>
         </section>
     );
@@ -73,9 +77,11 @@ function DetailSection({ title, children }: { title: string; children: ReactNode
 
 export function TradeDetailsPage() {
     const { id } = useParams<{ id: string }>();
+
     const dispatch = useAppDispatch();
 
     const trade = useAppSelector((state) => selectTradeById(state, id ?? ""));
+
     const isLoaded = useAppSelector(selectTradesLoaded);
     const isLoading = useAppSelector(selectTradesLoading);
     const error = useAppSelector(selectTradesError);
@@ -96,6 +102,7 @@ export function TradeDetailsPage() {
                     {error && !isLoading ? (
                         <div role="alert">
                             <h2>Unable to load trade</h2>
+
                             <p>{error}</p>
 
                             <button
@@ -121,6 +128,7 @@ export function TradeDetailsPage() {
 
                 <div className="trade-details__card">
                     <h2>Trade not found</h2>
+
                     <p>This trade does not exist or has been removed.</p>
                 </div>
             </section>
@@ -138,6 +146,7 @@ export function TradeDetailsPage() {
             <header className="trade-details__header">
                 <div>
                     <h2>{trade.symbol}</h2>
+
                     <p>Trade details · {date(trade.closedAt)}</p>
                 </div>
 
@@ -145,15 +154,24 @@ export function TradeDetailsPage() {
                     <span className={`trade-details__badge trade-details--${trade.direction}`}>
                         {label(trade.direction)}
                     </span>
+
                     <span className={`trade-details__badge trade-details--${trade.result}`}>
                         {label(trade.result)}
                     </span>
+
+                    <Link
+                        className="trade-details__button trade-details__edit"
+                        to={`/trades/${encodeURIComponent(trade.id)}/edit`}
+                    >
+                        Edit trade
+                    </Link>
                 </div>
             </header>
 
             <div className="trade-details__summary">
                 <div className="trade-details__card">
                     <span>Net P&amp;L</span>
+
                     <strong className={`trade-details--${trade.result}`}>
                         {money(trade.netPnl, currency, true)}
                     </strong>
@@ -161,11 +179,13 @@ export function TradeDetailsPage() {
 
                 <div className="trade-details__card">
                     <span>Account return</span>
+
                     <strong>{percent(trade.resultPercent)}</strong>
                 </div>
 
                 <div className="trade-details__card">
                     <span>R-Multiple</span>
+
                     <strong>
                         {trade.rMultiple === null ? "—" : `${trade.rMultiple.toFixed(2)} R`}
                     </strong>
@@ -175,31 +195,47 @@ export function TradeDetailsPage() {
             <div className="trade-details__grid">
                 <DetailSection title="Execution">
                     <Detail name="Entry price">{number(trade.entryPrice)}</Detail>
+
                     <Detail name="Exit price">{number(trade.exitPrice)}</Detail>
+
                     <Detail name="Position size">{number(trade.positionSize)} lots</Detail>
+
                     <Detail name="Contract size">{number(trade.contractSize)}</Detail>
+
                     <Detail name="Opened at">{date(trade.openedAt)}</Detail>
+
                     <Detail name="Closed at">{date(trade.closedAt)}</Detail>
+
                     <Detail name="Duration">{duration(trade.durationMinutes)}</Detail>
                 </DetailSection>
 
                 <DetailSection title="Financial result">
                     <Detail name="Gross P&L">{money(trade.grossPnl, currency, true)}</Detail>
+
                     <Detail name="Commission">{money(trade.commission, currency)}</Detail>
+
                     <Detail name="Swap">{money(trade.swap, currency, true)}</Detail>
+
                     <Detail name="Account balance at entry">
                         {money(trade.accountBalance, currency)}
                     </Detail>
+
                     <Detail name="Account currency">{currency}</Detail>
+
                     <Detail name="Conversion rate">{number(trade.conversionRate)}</Detail>
                 </DetailSection>
 
                 <DetailSection title="Risk management">
                     <Detail name="Stop loss">{number(trade.stopLoss)}</Detail>
+
                     <Detail name="Take profit">{number(trade.takeProfit)}</Detail>
+
                     <Detail name="Risk amount">{money(trade.riskAmount, currency)}</Detail>
+
                     <Detail name="Account risk">{percent(trade.riskPercent)}</Detail>
+
                     <Detail name="Planned reward">{money(trade.rewardAmount, currency)}</Detail>
+
                     <Detail name="Risk / reward">
                         {trade.riskReward === null ? "—" : `1:${trade.riskReward.toFixed(2)}`}
                     </Detail>
@@ -207,11 +243,15 @@ export function TradeDetailsPage() {
 
                 <DetailSection title="Strategy and psychology">
                     <Detail name="Strategy">{trade.strategy?.trim() || "—"}</Detail>
+
                     <Detail name="Setup">{trade.setup?.trim() || "—"}</Detail>
+
                     <Detail name="Session">{label(trade.session)}</Detail>
+
                     <Detail name="Emotion">
                         {trade.emotion === "fomo" ? "FOMO" : label(trade.emotion)}
                     </Detail>
+
                     <Detail name="Followed plan">
                         {trade.followedPlan === undefined ? "—" : trade.followedPlan ? "Yes" : "No"}
                     </Detail>
@@ -220,6 +260,7 @@ export function TradeDetailsPage() {
 
             <section className="trade-details__card" aria-label="Trade notes">
                 <h3>Notes</h3>
+
                 <p className="trade-details__notes">{trade.notes?.trim() || "No notes added."}</p>
             </section>
         </section>
