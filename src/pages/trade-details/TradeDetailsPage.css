@@ -186,3 +186,24 @@
     font-weight: 600;
     text-decoration: none;
 }
+
+.trade-details__delete {
+    margin-top: 0;
+    border: 1px solid #7f1d1d;
+    background: #3f171d;
+    color: #fca5a5;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.trade-details__delete:hover:not(:disabled) {
+    background: #7f1d1d;
+    color: #fff;
+}
+
+.trade-details__delete:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}

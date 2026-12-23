@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { format } from "date-fns";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
@@ -11,9 +12,13 @@ import {
     selectTradesLoading,
 } from "../../entities/trade/model/selectors";
 
-import { fetchTrades } from "../../entities/trade/model/tradesThunks";
+import { fetchTrades, removeTrade } from "../../entities/trade/model/tradesThunks";
 
 import type { DateFormat } from "../../features/settings/model/types";
+
+import { getApiErrorMessage } from "../../shared/api";
+
+import { ConfirmDialog } from "../../shared/ui/confirm-dialog/ConfirmDialog";
 
 import "./TradeDetailsPage.css";
 
@@ -79,13 +84,99 @@ export function TradeDetailsPage() {
     const { id } = useParams<{ id: string }>();
 
     const dispatch = useAppDispatch();
+    const navigate = useNavigate();
 
     const trade = useAppSelector((state) => selectTradeById(state, id ?? ""));
 
     const isLoaded = useAppSelector(selectTradesLoaded);
     const isLoading = useAppSelector(selectTradesLoading);
     const error = useAppSelector(selectTradesError);
+
     const dateFormat = useAppSelector((state) => state.settings.dateFormat);
+
+    const notificationsEnabled = useAppSelector((state) => state.settings.notificationsEnabled);
+
+    const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const deletionLock = useRef(false);
+
+    const activeRoute = useRef<string | undefined>(undefined);
+
+    useEffect(() => {
+        activeRoute.current = id;
+
+        return () => {
+            activeRoute.current = undefined;
+        };
+    }, [id]);
+
+    const deleteBusy = isDeleting || isLoading;
+
+    function openDeleteDialog() {
+        if (!trade || deleteBusy || deletionLock.current) return;
+
+        setDeleteError(null);
+
+        setDeleteTarget(trade.id);
+    }
+
+    function closeDeleteDialog() {
+        if (deleteBusy || deletionLock.current) return;
+
+        setDeleteTarget(null);
+
+        setDeleteError(null);
+    }
+
+    async function handleDeleteTrade() {
+        if (!trade || deleteTarget !== trade.id || deleteBusy || deletionLock.current) {
+            return;
+        }
+
+        const targetId = trade.id;
+        const routeId = id;
+
+        deletionLock.current = true;
+
+        setIsDeleting(true);
+
+        setDeleteError(null);
+
+        try {
+            await dispatch(removeTrade(targetId)).unwrap();
+
+            if (notificationsEnabled) {
+                toast.success("Trade deleted successfully.");
+            }
+
+            // Do not redirect if the user has already left this trade.
+            if (activeRoute.current === routeId) {
+                setDeleteTarget(null);
+
+                navigate("/trades", {
+                    replace: true,
+                });
+            }
+        } catch (error) {
+            const message = typeof error === "string" ? error : getApiErrorMessage(error);
+
+            if (activeRoute.current === routeId) {
+                setDeleteError(message);
+            }
+
+            if (notificationsEnabled) {
+                toast.error(message);
+            }
+        } finally {
+            deletionLock.current = false;
+
+            setIsDeleting(false);
+        }
+    }
 
     const backLink = (
         <Link className="trade-details__back" to="/trades">
@@ -165,6 +256,15 @@ export function TradeDetailsPage() {
                     >
                         Edit trade
                     </Link>
+
+                    <button
+                        className="trade-details__button trade-details__delete"
+                        type="button"
+                        disabled={deleteBusy}
+                        onClick={openDeleteDialog}
+                    >
+                        Delete trade
+                    </button>
                 </div>
             </header>
 
@@ -263,6 +363,19 @@ export function TradeDetailsPage() {
 
                 <p className="trade-details__notes">{trade.notes?.trim() || "No notes added."}</p>
             </section>
+
+            {deleteTarget === trade.id && (
+                <ConfirmDialog
+                    title="Delete trade?"
+                    description={`Delete the ${trade.symbol} trade closed on ${date(trade.closedAt)}? This action cannot be undone.`}
+                    confirmLabel="Delete trade"
+                    pendingLabel="Deleting..."
+                    busy={deleteBusy}
+                    error={deleteError}
+                    onConfirm={() => void handleDeleteTrade()}
+                    onCancel={closeDeleteDialog}
+                />
+            )}
         </section>
     );
 }
