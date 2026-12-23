@@ -1,7 +1,14 @@
-import { format } from "date-fns";
+import { useMemo, useState } from "react";
+
 import { Link } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
+
+import {
+    DEFAULT_TRADE_FILTERS,
+    getFilteredAndSortedTrades,
+    getTradeStrategies,
+} from "../../entities/trade/lib/tradeFilters";
 
 import {
     selectAllTrades,
@@ -12,41 +19,111 @@ import {
 
 import { fetchTrades } from "../../entities/trade/model/tradesThunks";
 
-import type { Trade } from "../../entities/trade/model/types";
-import type { DateFormat } from "../../features/settings/model/types";
+import type {
+    TradeFilters,
+    TradeSortDirection,
+    TradeSortField,
+} from "../../entities/trade/model/types";
+
+import { TradeFiltersPanel } from "./components/TradeFiltersPanel";
+
+import { TradesTable } from "./components/TradesTable";
 
 import "./TradesPage.css";
 
-const dateFormats: Record<DateFormat, string> = {
-    "DD/MM/YYYY": "dd/MM/yyyy",
-    "MM/DD/YYYY": "MM/dd/yyyy",
-    "YYYY-MM-DD": "yyyy-MM-dd",
-};
-
-function formatPnl(trade: Trade): string {
-    const amount = trade.netPnl.toLocaleString("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-
-    return `${trade.netPnl > 0 ? "+" : ""}${amount} ${trade.accountCurrency}`;
-}
+const PAGE_SIZES = [10, 25, 50];
 
 export function TradesPage() {
     const dispatch = useAppDispatch();
 
+    // Redux state.
+
     const trades = useAppSelector(selectAllTrades);
+
     const isLoaded = useAppSelector(selectTradesLoaded);
+
     const isLoading = useAppSelector(selectTradesLoading);
+
     const error = useAppSelector(selectTradesError);
 
     const dateFormat = useAppSelector((state) => state.settings.dateFormat);
+
+    // Filters and sorting.
+
+    const [filters, setFilters] = useState<TradeFilters>({
+        ...DEFAULT_TRADE_FILTERS,
+    });
+
+    const [sortField, setSortField] = useState<TradeSortField>("closedAt");
+
+    const [sortDirection, setSortDirection] = useState<TradeSortDirection>("desc");
+
+    // Pagination.
+
+    const [page, setPage] = useState(1);
+
+    const [pageSize, setPageSize] = useState(10);
+
+    // Available strategies.
+
+    const strategies = useMemo(() => getTradeStrategies(trades), [trades]);
+
+    // Filtered and sorted trades.
+
+    const matchingTrades = useMemo(
+        () => getFilteredAndSortedTrades(trades, filters, sortField, sortDirection),
+        [trades, filters, sortField, sortDirection],
+    );
+
+    // Pagination calculations.
+
+    const totalPages = Math.max(1, Math.ceil(matchingTrades.length / pageSize));
+
+    const currentPage = Math.min(page, totalPages);
+
+    const startIndex = (currentPage - 1) * pageSize;
+
+    const visibleTrades = matchingTrades.slice(startIndex, startIndex + pageSize);
+
+    // Filter handlers.
+
+    function handleFilterChange(changes: Partial<TradeFilters>) {
+        setFilters((current) => ({
+            ...current,
+            ...changes,
+        }));
+
+        setPage(1);
+    }
+
+    function handleResetFilters() {
+        setFilters({
+            ...DEFAULT_TRADE_FILTERS,
+        });
+
+        setPage(1);
+    }
+
+    // Sorting handlers.
+
+    function handleSortFieldChange(field: TradeSortField) {
+        setSortField(field);
+
+        setPage(1);
+    }
+
+    function handleSortDirectionChange(direction: TradeSortDirection) {
+        setSortDirection(direction);
+
+        setPage(1);
+    }
 
     return (
         <section className="trades-page">
             <header className="trades-page__header">
                 <div>
                     <h2>Trading history</h2>
+
                     <p>Your complete trading history.</p>
                 </div>
 
@@ -59,6 +136,7 @@ export function TradesPage() {
                 error && !isLoading ? (
                     <div className="trades-page__notice" role="alert">
                         <p>{error}</p>
+
                         <button
                             className="trades-page__button"
                             type="button"
@@ -75,62 +153,106 @@ export function TradesPage() {
             ) : trades.length === 0 ? (
                 <div className="trades-page__notice">
                     <h3>No trades yet</h3>
+
                     <p>Record your first completed trade to start your journal.</p>
+
                     <Link className="trades-page__button" to="/trades/new">
                         Create first trade
                     </Link>
                 </div>
             ) : (
-                <div className="trades-page__panel">
-                    <p className="trades-page__count">
-                        {trades.length} {trades.length === 1 ? "trade" : "trades"}
-                    </p>
+                <>
+                    {/* Filters and sorting */}
 
-                    <div className="trades-page__table-wrapper">
-                        <table className="trades-page__table" aria-label="Trading history">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Symbol</th>
-                                    <th scope="col">Direction</th>
-                                    <th scope="col">Closed at</th>
-                                    <th scope="col">Net P&L</th>
-                                    <th scope="col">R-Multiple</th>
-                                </tr>
-                            </thead>
+                    <TradeFiltersPanel
+                        filters={filters}
+                        strategies={strategies}
+                        sortField={sortField}
+                        sortDirection={sortDirection}
+                        onFilterChange={handleFilterChange}
+                        onSortFieldChange={handleSortFieldChange}
+                        onSortDirectionChange={handleSortDirectionChange}
+                        onReset={handleResetFilters}
+                    />
 
-                            <tbody>
-                                {trades.map((trade) => (
-                                    <tr key={trade.id}>
-                                        <td>
-                                            <strong>{trade.symbol}</strong>
-                                        </td>
-                                        <td>
-                                            <span
-                                                className={`trades-page__direction trades-page__direction--${trade.direction}`}
-                                            >
-                                                {trade.direction === "long" ? "Long" : "Short"}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            {format(
-                                                new Date(trade.closedAt),
-                                                `${dateFormats[dateFormat]} HH:mm`,
-                                            )}
-                                        </td>
-                                        <td className={`trades-page__pnl--${trade.result}`}>
-                                            {formatPnl(trade)}
-                                        </td>
-                                        <td>
-                                            {trade.rMultiple === null
-                                                ? "—"
-                                                : `${trade.rMultiple.toFixed(2)} R`}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    {/* Trading history panel */}
+
+                    <div className="trades-page__panel">
+                        <div className="trades-page__toolbar">
+                            <p className="trades-page__count" role="status">
+                                {matchingTrades.length} of {trades.length} trades
+                            </p>
+
+                            <label className="trades-page__page-size">
+                                Rows per page
+                                <select
+                                    value={pageSize}
+                                    onChange={(event) => {
+                                        setPageSize(Number(event.target.value));
+
+                                        setPage(1);
+                                    }}
+                                >
+                                    {PAGE_SIZES.map((size) => (
+                                        <option key={size} value={size}>
+                                            {size}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+
+                        {matchingTrades.length === 0 ? (
+                            <div className="trades-page__notice trades-page__notice--inline">
+                                <h3>No matching trades</h3>
+
+                                <p>Try adjusting your search or filters.</p>
+                            </div>
+                        ) : (
+                            <>
+                                {/* Paginated trades table */}
+
+                                <TradesTable trades={visibleTrades} dateFormat={dateFormat} />
+
+                                {/* Pagination */}
+
+                                <div className="trades-page__pagination">
+                                    <p>
+                                        Showing {startIndex + 1}–{startIndex + visibleTrades.length}{" "}
+                                        of {matchingTrades.length} trades
+                                    </p>
+
+                                    <nav
+                                        className="trades-page__pagination-controls"
+                                        aria-label="Trade pagination"
+                                    >
+                                        <button
+                                            className="trades-page__button trades-page__button--secondary"
+                                            type="button"
+                                            disabled={currentPage === 1}
+                                            onClick={() => setPage(currentPage - 1)}
+                                        >
+                                            Previous
+                                        </button>
+
+                                        <span>
+                                            Page {currentPage} of {totalPages}
+                                        </span>
+
+                                        <button
+                                            className="trades-page__button trades-page__button--secondary"
+                                            type="button"
+                                            disabled={currentPage === totalPages}
+                                            onClick={() => setPage(currentPage + 1)}
+                                        >
+                                            Next
+                                        </button>
+                                    </nav>
+                                </div>
+                            </>
+                        )}
                     </div>
-                </div>
+                </>
             )}
         </section>
     );
