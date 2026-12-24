@@ -6,12 +6,15 @@ import { storage, STORAGE_KEYS } from "../../../shared/storage";
 import { calculateTrade } from "../lib/calculateTrade";
 import { createTrade } from "../lib/createTrade";
 import { tradeSchema } from "../model/tradeSchema";
+import { MAX_SCREENSHOTS } from "../screenshots/screenshotFiles";
+import { cleanupScreenshots, persistScreenshots } from "../screenshots/screenshotStore";
 
 import type { CreateTradeInput, Trade, UpdateTradeInput } from "../model/types";
 
 const inputSchema = tradeSchema.safeExtend({
     accountId: z.string().trim().min(1),
     accountCurrency: z.string().trim().min(1),
+    screenshots: z.array(z.string().min(1)).max(MAX_SCREENSHOTS).optional(),
 });
 
 const nullableNumber = z.number().nullable();
@@ -36,7 +39,7 @@ const recordSchema = inputSchema.safeExtend({
 
     result: z.enum(["win", "loss", "breakeven"]),
 
-    screenshots: z.array(z.string()),
+    screenshots: z.array(z.string().min(1)).max(MAX_SCREENSHOTS),
 
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
@@ -97,14 +100,19 @@ export const tradesApi = {
 
     create(input: CreateTradeInput): Promise<Trade> {
         return apiRequest(
-            () => {
-                const trades = readTrades();
+            async () => {
+                const validated = validateInput(input);
+                const trade = recordSchema.parse(createTrade(validated));
+                const images = await persistScreenshots(trade.screenshots);
 
-                const trade = recordSchema.parse(createTrade(validateInput(input)));
-
-                writeTrades([...trades, trade]);
-
-                return trade;
+                try {
+                    const saved = { ...trade, screenshots: images.references };
+                    writeTrades([...readTrades(), saved]);
+                    return saved;
+                } catch (error) {
+                    await cleanupScreenshots(images.added);
+                    throw error;
+                }
             },
             async () => {
                 const { data } = await apiClient.post("/trades", validateInput(input));
@@ -116,10 +124,8 @@ export const tradesApi = {
 
     update({ id, changes }: UpdateTradeInput): Promise<Trade> {
         return apiRequest(
-            () => {
-                const trades = readTrades();
-
-                const existing = findTrade(trades, id);
+            async () => {
+                const existing = findTrade(readTrades(), id);
 
                 const validated = validateInput({
                     ...existing,
@@ -138,9 +144,29 @@ export const tradesApi = {
                     updatedAt: new Date().toISOString(),
                 });
 
-                writeTrades(trades.map((trade) => (trade.id === id ? updated : trade)));
+                const images = await persistScreenshots(updated.screenshots, existing.screenshots);
+                const saved = { ...updated, screenshots: images.references };
+                let next: Trade[];
 
-                return updated;
+                try {
+                    const latest = readTrades();
+                    const current = findTrade(latest, id);
+                    if (JSON.stringify(current) !== JSON.stringify(existing)) {
+                        throw new ApiError("Trade changed in another tab. Reload and retry.", 409);
+                    }
+                    next = latest.map((trade) => (trade.id === id ? saved : trade));
+                    writeTrades(next);
+                } catch (error) {
+                    await cleanupScreenshots(images.added);
+                    throw error;
+                }
+
+                await cleanupScreenshots(
+                    existing.screenshots.filter(
+                        (reference) => !next.some((trade) => trade.screenshots.includes(reference)),
+                    ),
+                );
+                return saved;
             },
             async () => {
                 const { data } = await apiClient.patch(
@@ -155,13 +181,16 @@ export const tradesApi = {
 
     remove(id: string): Promise<string> {
         return apiRequest(
-            () => {
+            async () => {
                 const trades = readTrades();
-
-                findTrade(trades, id);
-
-                writeTrades(trades.filter((trade) => trade.id !== id));
-
+                const removed = findTrade(trades, id);
+                const next = trades.filter((trade) => trade.id !== id);
+                writeTrades(next);
+                await cleanupScreenshots(
+                    removed.screenshots.filter(
+                        (reference) => !next.some((trade) => trade.screenshots.includes(reference)),
+                    ),
+                );
                 return id;
             },
             async () => {

@@ -25,7 +25,7 @@ export function createTrade(input: CreateTradeInput): Trade {
 
         accountCurrency: input.accountCurrency,
 
-        screenshots: [],
+        screenshots: input.screenshots ?? [],
 
         createdAt: now,
         updatedAt: now,

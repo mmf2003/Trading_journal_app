@@ -8,6 +8,8 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "../../App";
+import * as screenshotFiles from "../../entities/trade/screenshots/screenshotFiles";
+import { screenshotStore } from "../../entities/trade/screenshots/screenshotStore";
 import { createTrade } from "../../entities/trade/lib/createTrade";
 import { tradesReducer } from "../../entities/trade/model/tradesSlice";
 import { settingsReducer, setNotificationsEnabled } from "../settings/model/settingsSlice";
@@ -90,6 +92,42 @@ describe("Trade form integration", () => {
         expect(await screen.findByText("Trade saved successfully.")).toBeTruthy();
         expect(store.getState().trades.ids).toHaveLength(1);
         expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRADES)!)).toHaveLength(1);
+    });
+
+    it("saves screenshots together with a trade and keeps only references in Redux", async () => {
+        const image = "data:image/webp;base64,YWJj";
+        const store = setup();
+        vi.spyOn(screenshotFiles, "prepareScreenshot").mockResolvedValue(image);
+        const save = vi.spyOn(screenshotStore, "save").mockResolvedValue(undefined);
+
+        await fillForm();
+        fireEvent.change(screen.getByLabelText("Upload trade screenshots"), {
+            target: { files: [new File(["chart"], "chart.png", { type: "image/png" })] },
+        });
+        expect(await screen.findByText("1 / 5 images")).toBeTruthy();
+        fireEvent.click(screen.getAllByRole("button", { name: "Save trade" })[0]);
+        expect(await screen.findByRole("table", { name: "Trading history" })).toBeTruthy();
+        const state = store.getState().trades;
+        const trade = state.entities[state.ids[0]];
+        expect(trade.screenshots[0]).toMatch(/^idb:/);
+        expect(save).toHaveBeenCalledWith([{ reference: trade.screenshots[0], data: image }]);
+        expect(localStorage.getItem(STORAGE_KEYS.TRADES)).not.toContain("base64");
+    });
+
+    it("clears selected screenshots without writing to image storage", async () => {
+        setup();
+        vi.spyOn(screenshotFiles, "prepareScreenshot").mockResolvedValue(
+            "data:image/webp;base64,YWJj",
+        );
+        const save = vi.spyOn(screenshotStore, "save");
+        await fillForm();
+        fireEvent.change(screen.getByLabelText("Upload trade screenshots"), {
+            target: { files: [new File(["chart"], "chart.png", { type: "image/png" })] },
+        });
+        expect(await screen.findByText("1 / 5 images")).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Clear form" }));
+        expect(screen.getByText("0 / 5 images")).toBeTruthy();
+        expect(save).not.toHaveBeenCalled();
     });
 
     it("restores existing trades on startup", async () => {

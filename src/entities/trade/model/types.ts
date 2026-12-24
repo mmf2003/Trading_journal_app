@@ -71,6 +71,7 @@ export type Trade = TradeFormValues &
 export type CreateTradeInput = TradeFormValues & {
     accountId: string;
     accountCurrency: string;
+    screenshots?: string[];
 };
 
 export type UpdateTradeInput = {

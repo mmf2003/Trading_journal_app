@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
@@ -6,7 +7,6 @@ import { toast } from "react-toastify";
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
 import { addTrade, editTrade, fetchTrades } from "../../entities/trade/model/tradesThunks";
-
 import {
     selectTradesError,
     selectTradesLoaded,
@@ -14,6 +14,7 @@ import {
 } from "../../entities/trade/model/selectors";
 
 import { getApiErrorMessage } from "../../shared/api";
+import { TradeScreenshots } from "../../entities/trade/screenshots/ui/TradeScreenshots";
 
 import { tradeSchema } from "../../entities/trade/model/tradeSchema";
 
@@ -24,7 +25,6 @@ import { TRADE_DEFAULT_VALUES } from "../../entities/trade/model/defaultValues";
 import type { Trade, TradeFormValues } from "../../entities/trade/model/types";
 
 import { getTradeFormValues, normalizeEditValues } from "./tradeFormValues";
-
 import { TradeNumberField } from "./TradeNumberField";
 
 import "./TradeForm.css";
@@ -38,11 +38,8 @@ export function TradeForm({ trade }: TradeFormProps) {
     const navigate = useNavigate();
 
     const settings = useAppSelector((state) => state.settings);
-
     const currency = trade?.accountCurrency ?? settings.currency;
-
     const detailsPath = trade ? `/trades/${encodeURIComponent(trade.id)}` : "/trades";
-
     const isLoaded = useAppSelector(selectTradesLoaded);
     const isLoading = useAppSelector(selectTradesLoading);
     const loadError = useAppSelector(selectTradesError);
@@ -65,13 +62,13 @@ export function TradeForm({ trade }: TradeFormProps) {
 
         defaultValues: trade
             ? getTradeFormValues(trade)
-            : {
-                  ...TRADE_DEFAULT_VALUES,
-                  accountBalance: settings.initialBalance,
-              },
+            : { ...TRADE_DEFAULT_VALUES, accountBalance: settings.initialBalance },
     });
 
-    const isBusy = isSubmitting || isLoading;
+    const [screenshots, setScreenshots] = useState<string[]>(trade?.screenshots ?? []);
+    const [isPreparingImages, setIsPreparingImages] = useState(false);
+    const [screenshotsReset, setScreenshotsReset] = useState(0);
+    const isBusy = isSubmitting || isLoading || isPreparingImages;
 
     const canSubmit = isLoaded && !isBusy;
 
@@ -84,22 +81,19 @@ export function TradeForm({ trade }: TradeFormProps) {
             : "Save trade";
 
     async function handleSaveTrade(data: TradeFormValues) {
-        if (!isLoaded || isLoading) return;
+        if (!isLoaded || isLoading || isPreparingImages) return;
 
         try {
             if (trade) {
                 await dispatch(
                     editTrade({
                         id: trade.id,
-
                         changes: {
                             ...data,
-
+                            screenshots,
                             strategy:
                                 data.strategy || (trade.strategy === undefined ? undefined : ""),
-
                             setup: data.setup || (trade.setup === undefined ? undefined : ""),
-
                             notes: data.notes || (trade.notes === undefined ? undefined : ""),
                         },
                     }),
@@ -108,13 +102,11 @@ export function TradeForm({ trade }: TradeFormProps) {
                 await dispatch(
                     addTrade({
                         ...data,
-
                         accountId: "default-account",
-
                         accountCurrency: currency,
+                        screenshots,
                     }),
                 ).unwrap();
-
                 handleResetForm();
             }
 
@@ -138,13 +130,12 @@ export function TradeForm({ trade }: TradeFormProps) {
     }
 
     function handleResetForm() {
+        setScreenshots(trade?.screenshots ?? []);
+        setScreenshotsReset((value) => value + 1);
         reset(
             trade
                 ? getTradeFormValues(trade)
-                : {
-                      ...TRADE_DEFAULT_VALUES,
-                      accountBalance: settings.initialBalance,
-                  },
+                : { ...TRADE_DEFAULT_VALUES, accountBalance: settings.initialBalance },
         );
     }
 
@@ -263,9 +254,7 @@ export function TradeForm({ trade }: TradeFormProps) {
                         name="entryPrice"
                         label="Entry price"
                         placeholder="2650"
-                        registration={register("entryPrice", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("entryPrice", { valueAsNumber: true })}
                         error={errors.entryPrice?.message}
                     />
 
@@ -273,9 +262,7 @@ export function TradeForm({ trade }: TradeFormProps) {
                         name="exitPrice"
                         label="Exit price"
                         placeholder="2665"
-                        registration={register("exitPrice", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("exitPrice", { valueAsNumber: true })}
                         error={errors.exitPrice?.message}
                     />
 
@@ -283,18 +270,14 @@ export function TradeForm({ trade }: TradeFormProps) {
                         name="positionSize"
                         label="Position size (lots)"
                         placeholder="0.1"
-                        registration={register("positionSize", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("positionSize", { valueAsNumber: true })}
                         error={errors.positionSize?.message}
                     />
 
                     <TradeNumberField
                         name="contractSize"
                         label="Contract size"
-                        registration={register("contractSize", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("contractSize", { valueAsNumber: true })}
                         error={errors.contractSize?.message}
                     />
                 </div>
@@ -318,9 +301,7 @@ export function TradeForm({ trade }: TradeFormProps) {
                         name="stopLoss"
                         label="Initial stop loss"
                         placeholder="2645"
-                        registration={register("stopLoss", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("stopLoss", { valueAsNumber: true })}
                         error={errors.stopLoss?.message}
                     />
 
@@ -328,27 +309,21 @@ export function TradeForm({ trade }: TradeFormProps) {
                         name="takeProfit"
                         label="Initial take profit"
                         placeholder="2670"
-                        registration={register("takeProfit", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("takeProfit", { valueAsNumber: true })}
                         error={errors.takeProfit?.message}
                     />
 
                     <TradeNumberField
                         name="accountBalance"
                         label={`Balance before trade (${currency})`}
-                        registration={register("accountBalance", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("accountBalance", { valueAsNumber: true })}
                         error={errors.accountBalance?.message}
                     />
 
                     <TradeNumberField
                         name="conversionRate"
                         label={`Quote currency to ${currency} rate`}
-                        registration={register("conversionRate", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("conversionRate", { valueAsNumber: true })}
                         error={errors.conversionRate?.message}
                     />
                 </div>
@@ -371,18 +346,14 @@ export function TradeForm({ trade }: TradeFormProps) {
                     <TradeNumberField
                         name="commission"
                         label={`Commission (${currency})`}
-                        registration={register("commission", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("commission", { valueAsNumber: true })}
                         error={errors.commission?.message}
                     />
 
                     <TradeNumberField
                         name="swap"
                         label={`Swap (${currency})`}
-                        registration={register("swap", {
-                            valueAsNumber: true,
-                        })}
+                        registration={register("swap", { valueAsNumber: true })}
                         error={errors.swap?.message}
                     />
                 </div>
@@ -435,7 +406,6 @@ export function TradeForm({ trade }: TradeFormProps) {
                                             Not specified
                                         </option>
                                     )}
-
                                     <option value="asian">Asian</option>
                                     <option value="london">London</option>
                                     <option value="new-york">New York</option>
@@ -504,7 +474,6 @@ export function TradeForm({ trade }: TradeFormProps) {
                                             Not specified
                                         </option>
                                     )}
-
                                     <option value="neutral">Neutral</option>
                                     <option value="calm">Calm</option>
                                     <option value="confident">Confident</option>
@@ -538,9 +507,7 @@ export function TradeForm({ trade }: TradeFormProps) {
                                                 Not specified
                                             </option>
                                         )}
-
                                         <option value="true">Followed my trading plan</option>
-
                                         <option value="false">
                                             Did not follow my trading plan
                                         </option>
@@ -575,6 +542,15 @@ export function TradeForm({ trade }: TradeFormProps) {
                     </div>
                 </div>
             </section>
+
+            <TradeScreenshots
+                key={screenshotsReset}
+                className="trade-form__section"
+                screenshots={screenshots}
+                onChange={setScreenshots}
+                onBusyChange={setIsPreparingImages}
+                disabled={isSubmitting || isLoading}
+            />
 
             {errors.root?.server?.message && (
                 <div className="trade-form__notice" role="alert">
