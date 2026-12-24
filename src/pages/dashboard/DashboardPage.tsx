@@ -15,6 +15,7 @@ import {
 import { fetchTrades } from "../../entities/trade/model/tradesThunks";
 import { MetricCard } from "../../shared/ui/metric-card/MetricCard";
 import { buildDashboardMetrics } from "./lib/buildDashboardMetrics";
+import { EquityCurve } from "./components/EquityCurve";
 
 import "./DashboardPage.css";
 
@@ -148,6 +149,8 @@ export function DashboardPage() {
                             <MetricCard key={metric.title} {...metric} />
                         ))}
                     </div>
+
+                    <EquityCurve scope={activeScope} />
                 </>
             )}
         </section>

@@ -1,0 +1,74 @@
+.equity-curve {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #243249;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.equity-curve h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.equity-curve p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.equity-curve__summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px 0;
+    margin: 16px 0;
+    border-block: 1px solid #243249;
+}
+
+.equity-curve__summary dt {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.equity-curve__summary dd {
+    margin: 6px 0 0;
+    font-size: clamp(16px, 2vw, 21px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.equity-curve__chart {
+    width: 100%;
+    min-width: 0;
+    height: 280px;
+}
+
+.equity-curve__empty {
+    padding: 32px 8px;
+    text-align: center;
+}
+
+.equity-curve__note {
+    padding-top: 12px;
+    border-top: 1px solid #243249;
+}
+
+@media (max-width: 720px) {
+    .equity-curve {
+        padding: 14px;
+    }
+
+    .equity-curve__summary {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .equity-curve__chart {
+        height: 240px;
+    }
+}
