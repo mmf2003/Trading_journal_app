@@ -1,0 +1,133 @@
+.drawdown-chart {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #243249;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.drawdown-chart__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.drawdown-chart h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.drawdown-chart p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.drawdown-chart__switch {
+    display: inline-flex;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #020617;
+}
+
+.drawdown-chart__switch button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #94a3b8;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.drawdown-chart__switch button[aria-pressed="true"] {
+    background: #334155;
+    color: #f8fafc;
+}
+
+.drawdown-chart__switch button:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+}
+
+.drawdown-chart__switch button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.drawdown-chart__summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px 0;
+    margin: 16px 0;
+    border-block: 1px solid #243249;
+}
+
+.drawdown-chart__summary dt,
+.drawdown-chart__summary small {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.drawdown-chart__summary dd {
+    margin: 6px 0 2px;
+    font-size: clamp(16px, 2vw, 21px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.drawdown-chart__summary small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.drawdown-chart__loss {
+    color: #fb7185;
+}
+
+.drawdown-chart__plot {
+    width: 100%;
+    min-width: 0;
+    height: 260px;
+}
+
+.drawdown-chart__empty {
+    padding: 32px 8px;
+    text-align: center;
+}
+
+.drawdown-chart__note {
+    padding-top: 12px;
+    border-top: 1px solid #243249;
+}
+
+@media (max-width: 900px) {
+    .drawdown-chart__summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .drawdown-chart {
+        padding: 14px;
+    }
+
+    .drawdown-chart__summary {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .drawdown-chart__plot {
+        height: 230px;
+    }
+}
