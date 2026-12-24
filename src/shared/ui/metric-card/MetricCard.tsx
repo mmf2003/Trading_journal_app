@@ -1,24 +1,18 @@
 import "./MetricCard.css";
 
-type MetricCardProps = {
+export type MetricCardProps = {
     title: string;
     value: string;
-    change?: string;
+    description: string;
     trend?: "positive" | "negative" | "neutral";
 };
 
-export function MetricCard({ title, value, change, trend = "neutral" }: MetricCardProps) {
+export function MetricCard({ title, value, description, trend = "neutral" }: MetricCardProps) {
     return (
-        <article className="metric-card">
-            <p className="metric-card__title">{title}</p>
-
+        <article className={`metric-card metric-card--${trend}`} aria-label={title}>
+            <h3 className="metric-card__title">{title}</h3>
             <strong className="metric-card__value">{value}</strong>
-
-            {change && (
-                <span className={`metric-card__change metric-card__change--${trend}`}>
-                    {change}
-                </span>
-            )}
+            <p className="metric-card__description">{description}</p>
         </article>
     );
 }
