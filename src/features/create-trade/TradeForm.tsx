@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
+import { selectAllStrategies } from "../../entities/strategy/model/strategiesSlice";
 import { addTrade, editTrade, fetchTrades } from "../../entities/trade/model/tradesThunks";
 import {
     selectTradesError,
@@ -38,6 +39,7 @@ export function TradeForm({ trade }: TradeFormProps) {
     const navigate = useNavigate();
 
     const settings = useAppSelector((state) => state.settings);
+    const strategies = useAppSelector(selectAllStrategies);
     const currency = trade?.accountCurrency ?? settings.currency;
     const detailsPath = trade ? `/trades/${encodeURIComponent(trade.id)}` : "/trades";
     const isLoaded = useAppSelector(selectTradesLoaded);
@@ -376,7 +378,17 @@ export function TradeForm({ trade }: TradeFormProps) {
                     <div className="trade-form__field">
                         <label htmlFor="strategy">Strategy</label>
 
-                        <input id="strategy" placeholder="SMC" {...register("strategy")} />
+                        <input
+                            id="strategy"
+                            placeholder="SMC"
+                            list="journal-strategy-options"
+                            {...register("strategy")}
+                        />
+                        <datalist id="journal-strategy-options">
+                            {strategies.map((item) => (
+                                <option key={item.id} value={item.name} />
+                            ))}
+                        </datalist>
 
                         {errors.strategy && (
                             <span className="trade-form__error">{errors.strategy.message}</span>

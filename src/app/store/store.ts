@@ -1,5 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 
+import { strategiesReducer } from "../../entities/strategy/model/strategiesSlice";
+
 import { tradesReducer } from "../../entities/trade/model/tradesSlice";
 
 import { settingsReducer } from "../../features/settings/model/settingsSlice";
@@ -12,6 +14,7 @@ export const store = configureStore({
     reducer: {
         settings: settingsReducer,
         trades: tradesReducer,
+        strategies: strategiesReducer,
     },
 
     preloadedState: savedSettings

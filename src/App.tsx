@@ -3,6 +3,7 @@ import { ToastContainer } from "react-toastify";
 
 import { AppRouter } from "./app/router/AppRouter";
 import { useAppDispatch } from "./app/store/hooks";
+import { fetchStrategies } from "./entities/strategy/model/strategiesThunks";
 import { fetchTrades } from "./entities/trade/model/tradesThunks";
 
 import "react-toastify/dist/ReactToastify.css";
@@ -12,6 +13,7 @@ function App() {
 
     useEffect(() => {
         void dispatch(fetchTrades());
+        void dispatch(fetchStrategies());
     }, [dispatch]);
 
     return (
