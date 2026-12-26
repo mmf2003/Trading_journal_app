@@ -17,6 +17,7 @@ import { MetricCard } from "../../shared/ui/metric-card/MetricCard";
 import { buildDashboardMetrics } from "./lib/buildDashboardMetrics";
 import { EquityCurve } from "./components/EquityCurve";
 import { DrawdownChart } from "./components/DrawdownChart";
+import { PerformanceCharts } from "./components/PerformanceCharts";
 
 import "./DashboardPage.css";
 
@@ -153,6 +154,7 @@ export function DashboardPage() {
 
                     <EquityCurve scope={activeScope} />
                     <DrawdownChart scope={activeScope} />
+                    <PerformanceCharts scope={activeScope} />
                 </>
             )}
         </section>
