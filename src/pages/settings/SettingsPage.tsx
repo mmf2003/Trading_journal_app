@@ -22,6 +22,8 @@ import {
 
 import type { Currency, DateFormat } from "../../features/settings";
 
+import { DataManagementPanel } from "../../features/data-management/components/DataManagementPanel";
+
 import "./SettingsPage.css";
 
 export function SettingsPage() {
@@ -256,6 +258,8 @@ export function SettingsPage() {
                     </div>
                 </div>
             </article>
+
+            <DataManagementPanel />
         </section>
     );
 }

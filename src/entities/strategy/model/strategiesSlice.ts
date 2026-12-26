@@ -1,4 +1,5 @@
 import { createSlice, isAnyOf } from "@reduxjs/toolkit";
+import { journalRestored } from "../../../features/data-management/model/journalRestored";
 
 import {
     addStrategy,
@@ -29,6 +30,12 @@ const slice = createSlice({
     reducers: {},
     extraReducers: (builder) => {
         builder
+            .addCase(journalRestored, (state, action) => {
+                state.items = action.payload.strategies;
+                state.isLoaded = true;
+                state.status = "succeeded";
+                state.error = null;
+            })
             .addCase(fetchStrategies.fulfilled, (state, action) => {
                 state.items = action.payload;
                 state.isLoaded = true;

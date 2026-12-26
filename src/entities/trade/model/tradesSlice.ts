@@ -1,5 +1,7 @@
 import { createEntityAdapter, createSlice, isAnyOf } from "@reduxjs/toolkit";
 
+import { journalRestored } from "../../../features/data-management/model/journalRestored";
+
 import { addTrade, editTrade, fetchTrades, removeTrade } from "./tradesThunks";
 
 import type { TradesStatus } from "./tradesThunks";
@@ -26,6 +28,12 @@ const tradesSlice = createSlice({
 
     extraReducers: (builder) => {
         builder
+            .addCase(journalRestored, (state, action) => {
+                tradesAdapter.setAll(state, action.payload.trades);
+                state.isLoaded = true;
+                state.status = "succeeded";
+                state.error = null;
+            })
             .addCase(fetchTrades.fulfilled, (state, action) => {
                 tradesAdapter.setAll(state, action.payload);
 

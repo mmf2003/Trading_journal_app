@@ -1,6 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
+import { journalRestored } from "../../data-management/model/journalRestored";
+
 import type { Currency, DateFormat, SettingsState } from "./types";
 
 const initialState: SettingsState = {
@@ -41,6 +43,12 @@ const settingsSlice = createSlice({
         resetSettings() {
             return { ...initialState };
         },
+    },
+    extraReducers: (builder) => {
+        builder.addCase(journalRestored, (state, action) => {
+            if (action.payload.settings) return action.payload.settings;
+            return state;
+        });
     },
 });
 
