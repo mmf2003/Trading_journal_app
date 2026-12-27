@@ -44,7 +44,14 @@ export function calculateTradeAnalytics(
     trades: readonly Trade[],
     scope: AnalyticsScope,
 ): TradeAnalytics {
-    const scoped = getScopedTrades(trades, scope);
+    return calculateScopedTradeAnalytics(getScopedTrades(trades, scope), scope);
+}
+
+/** Expects trades already scoped and ordered by close time, open time and ID. */
+export function calculateScopedTradeAnalytics(
+    scoped: readonly Trade[],
+    scope: AnalyticsScope,
+): TradeAnalytics {
     const totalTrades = scoped.length;
 
     let winningTrades = 0;

@@ -80,7 +80,11 @@ export function calculatePerformanceCharts(
     trades: readonly Trade[],
     scope: AnalyticsScope,
 ): PerformanceChartsData {
-    const scoped = getScopedTrades(trades, scope);
+    return calculateScopedPerformanceCharts(getScopedTrades(trades, scope));
+}
+
+/** Expects trades already scoped and ordered by close time, open time and ID. */
+export function calculateScopedPerformanceCharts(scoped: readonly Trade[]): PerformanceChartsData {
     const daily = new Map<string, PerformanceBucket>();
     const monthly = new Map<string, PerformanceBucket>();
     const symbols = new Map<string, PerformanceBucket>();

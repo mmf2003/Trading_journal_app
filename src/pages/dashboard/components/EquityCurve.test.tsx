@@ -51,7 +51,7 @@ const base: CreateTradeInput = {
     closedAt: "2026-12-01T09:00:00.000Z",
 };
 
-function mount(trades: Trade[]) {
+async function mount(trades: Trade[]) {
     const store = configureStore({
         reducer: { trades: tradesReducer, settings: settingsReducer },
     });
@@ -64,6 +64,7 @@ function mount(trades: Trade[]) {
             </MemoryRouter>
         </Provider>,
     );
+    await screen.findByRole("region", { name: "Equity curve" });
     return store;
 }
 
@@ -72,28 +73,28 @@ const curve = () => within(screen.getByRole("region", { name: "Equity curve" }))
 afterEach(cleanup);
 
 describe("Dashboard equity curve", () => {
-    it("shows the empty state without inventing a starting balance", () => {
-        mount([]);
+    it("shows the empty state without inventing a starting balance", async () => {
+        await mount([]);
         expect(curve().getByText("Add a completed trade to build your equity curve.")).toBeTruthy();
         expect(curve().getAllByText("—")).toHaveLength(2);
     });
 
-    it("shows the starting balance, current equity and cumulative net P&L", () => {
-        mount([createTrade({ ...base, commission: 5, swap: -2 })]);
+    it("shows the starting balance, current equity and cumulative net P&L", async () => {
+        await mount([createTrade({ ...base, commission: 5, swap: -2 })]);
         expect(curve().getByText("10,000.00 USD")).toBeTruthy();
         expect(curve().getByText("10,093.00 USD")).toBeTruthy();
         expect(curve().getByText("+93.00 USD")).toBeTruthy();
     });
 
-    it("renders a real Recharts line for completed trades", () => {
-        mount([createTrade(base)]);
+    it("renders a real Recharts line for completed trades", async () => {
+        await mount([createTrade(base)]);
         const region = screen.getByRole("region", { name: "Equity curve" });
         expect(region.querySelector("svg.recharts-surface")).toBeTruthy();
         expect(region.querySelector(".recharts-line-curve")?.getAttribute("d")).toMatch(/^M/);
     });
 
-    it("switches equity with the dashboard account and currency selector", () => {
-        mount([
+    it("switches equity with the dashboard account and currency selector", async () => {
+        await mount([
             createTrade(base),
             createTrade({ ...base, accountCurrency: "EUR", accountBalance: 5000, exitPrice: 950 }),
         ]);
@@ -105,9 +106,9 @@ describe("Dashboard equity curve", () => {
         expect(curve().getByText("-50.00 EUR")).toBeTruthy();
     });
 
-    it("updates on add, edit and delete", () => {
+    it("updates on add, edit and delete", async () => {
         const original = createTrade(base);
-        const store = mount([original]);
+        const store = await mount([original]);
         const input = {
             ...base,
             exitPrice: 950,

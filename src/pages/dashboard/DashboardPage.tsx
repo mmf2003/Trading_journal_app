@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
@@ -15,11 +15,14 @@ import {
 import { fetchTrades } from "../../entities/trade/model/tradesThunks";
 import { MetricCard } from "../../shared/ui/metric-card/MetricCard";
 import { buildDashboardMetrics } from "./lib/buildDashboardMetrics";
-import { EquityCurve } from "./components/EquityCurve";
-import { DrawdownChart } from "./components/DrawdownChart";
-import { PerformanceCharts } from "./components/PerformanceCharts";
+import { PageContent } from "../../app/router/PageContent";
 
 import "./DashboardPage.css";
+
+// KPI cards can render while the Recharts code and chart styles are loading.
+const DashboardCharts = lazy(() =>
+    import("./components/DashboardCharts").then((module) => ({ default: module.DashboardCharts })),
+);
 
 function scopeKey(scope: AnalyticsScope): string {
     return JSON.stringify([scope.accountId, scope.accountCurrency]);
@@ -44,7 +47,12 @@ export function DashboardPage() {
         scopes.find((scope) => scopeKey(scope) === scopeKey(defaultScope)) ??
         scopes[0] ??
         defaultScope;
-    const activeScope = selectedScope ?? preferredScope;
+    const { accountId, accountCurrency } = selectedScope ?? preferredScope;
+    // Preserve the scope prop when only loading state or a different setting changes.
+    const activeScope = useMemo(
+        () => ({ accountId, accountCurrency }),
+        [accountId, accountCurrency],
+    );
     // Keep an explicitly selected scope available after its last trade is deleted.
     const options = scopes.some((scope) => scopeKey(scope) === scopeKey(activeScope))
         ? scopes
@@ -53,6 +61,8 @@ export function DashboardPage() {
     const analytics = useAppSelector((state) =>
         selectTradeAnalytics(state, activeScope.accountId, activeScope.accountCurrency),
     );
+
+    const metrics = useMemo(() => buildDashboardMetrics(analytics), [analytics]);
 
     function retry() {
         void dispatch(fetchTrades());
@@ -147,14 +157,17 @@ export function DashboardPage() {
                         aria-label="Performance metrics"
                         aria-busy={isLoading}
                     >
-                        {buildDashboardMetrics(analytics).map((metric) => (
+                        {metrics.map((metric) => (
                             <MetricCard key={metric.title} {...metric} />
                         ))}
                     </div>
 
-                    <EquityCurve scope={activeScope} />
-                    <DrawdownChart scope={activeScope} />
-                    <PerformanceCharts scope={activeScope} />
+                    <PageContent
+                        loadingMessage="Loading performance charts..."
+                        errorTitle="Unable to load performance charts"
+                    >
+                        <DashboardCharts scope={activeScope} />
+                    </PageContent>
                 </>
             )}
         </section>

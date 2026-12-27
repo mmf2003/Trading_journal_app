@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo } from "react";
 import { format } from "date-fns";
 import {
     CartesianGrid,
@@ -12,9 +12,8 @@ import {
 } from "recharts";
 
 import { useAppSelector } from "../../../app/store/hooks";
-import { calculateEquityCurve } from "../../../entities/analytics/lib/calculateEquityCurve";
+import { selectEquityCurve } from "../../../entities/analytics/model/dashboardSelectors";
 import type { AnalyticsScope } from "../../../entities/analytics/model/types";
-import { selectAllTrades } from "../../../entities/trade/model/selectors";
 
 import "./EquityCurve.css";
 
@@ -40,15 +39,11 @@ function money(value: number | null, currency: string, signed = false) {
     return `${prefix}${moneyFormat.format(value)} ${currency}`;
 }
 
-export function EquityCurve({ scope }: { scope: AnalyticsScope }) {
-    const trades = useAppSelector(selectAllTrades);
+export const EquityCurve = memo(function EquityCurve({ scope }: { scope: AnalyticsScope }) {
     const dateFormat = useAppSelector((state) => state.settings.dateFormat);
     const { accountId, accountCurrency } = scope;
 
-    const curve = useMemo(
-        () => calculateEquityCurve(trades, { accountId, accountCurrency }),
-        [trades, accountId, accountCurrency],
-    );
+    const curve = useAppSelector((state) => selectEquityCurve(state, accountId, accountCurrency));
 
     const color =
         curve.cumulativePnl > 0 ? "#34d399" : curve.cumulativePnl < 0 ? "#fb7185" : "#60a5fa";
@@ -149,4 +144,4 @@ export function EquityCurve({ scope }: { scope: AnalyticsScope }) {
             )}
         </section>
     );
-}
+});

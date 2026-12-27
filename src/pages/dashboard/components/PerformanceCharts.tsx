@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useState } from "react";
 import {
     Bar,
     BarChart,
@@ -14,14 +14,13 @@ import {
 } from "recharts";
 
 import { useAppSelector } from "../../../app/store/hooks";
-import {
-    calculatePerformanceCharts,
-    type PerformanceBucket,
-    type DistributionBucket,
+import type {
+    PerformanceBucket,
+    DistributionBucket,
 } from "../../../entities/analytics/lib/calculatePerformanceCharts";
+import { selectPerformanceCharts } from "../../../entities/analytics/model/dashboardSelectors";
 import type { AnalyticsScope } from "../../../entities/analytics/model/types";
 import type { TradeResult } from "../../../entities/trade/model/types";
-import { selectAllTrades } from "../../../entities/trade/model/selectors";
 
 import "./PerformanceCharts.css";
 
@@ -315,12 +314,14 @@ function TradeDistribution({ rows, total }: { rows: DistributionBucket[]; total:
     );
 }
 
-export function PerformanceCharts({ scope }: { scope: AnalyticsScope }) {
-    const trades = useAppSelector(selectAllTrades);
+export const PerformanceCharts = memo(function PerformanceCharts({
+    scope,
+}: {
+    scope: AnalyticsScope;
+}) {
     const { accountId, accountCurrency } = scope;
-    const data = useMemo(
-        () => calculatePerformanceCharts(trades, { accountId, accountCurrency }),
-        [trades, accountId, accountCurrency],
+    const data = useAppSelector((state) =>
+        selectPerformanceCharts(state, accountId, accountCurrency),
     );
 
     return (
@@ -380,4 +381,4 @@ export function PerformanceCharts({ scope }: { scope: AnalyticsScope }) {
             )}
         </section>
     );
-}
+});

@@ -103,6 +103,7 @@ describe("Dashboard performance metrics", () => {
         fireEvent.click(screen.getByRole("button", { name: "Retry" }));
         const pnl = await screen.findByRole("article", { name: "Net P&L" });
         expect(within(pnl).getByText("+50.00 USD")).toBeTruthy();
+        await screen.findByRole("region", { name: "Performance charts" });
         expect(screen.queryByRole("alert")).toBeNull();
     });
 
@@ -210,10 +211,11 @@ describe("Dashboard performance metrics", () => {
         expect(card("Net P&L").getByText("+100.00 USD")).toBeTruthy();
     });
 
-    it("retains loaded metrics while a refresh is pending", () => {
+    it("retains loaded metrics while a refresh is pending", async () => {
         const trade = makeTrade(50);
         const store = makeStore([trade]);
         mount(store);
+        await screen.findByRole("region", { name: "Performance charts" });
         act(() => {
             store.dispatch(fetchTrades.pending("reload", undefined));
         });

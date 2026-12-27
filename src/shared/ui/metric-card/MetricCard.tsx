@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import "./MetricCard.css";
 
 export type MetricCardProps = {
@@ -7,7 +9,12 @@ export type MetricCardProps = {
     trend?: "positive" | "negative" | "neutral";
 };
 
-export function MetricCard({ title, value, description, trend = "neutral" }: MetricCardProps) {
+export const MetricCard = memo(function MetricCard({
+    title,
+    value,
+    description,
+    trend = "neutral",
+}: MetricCardProps) {
     return (
         <article className={`metric-card metric-card--${trend}`} aria-label={title}>
             <h3 className="metric-card__title">{title}</h3>
@@ -15,4 +22,4 @@ export function MetricCard({ title, value, description, trend = "neutral" }: Met
             <p className="metric-card__description">{description}</p>
         </article>
     );
-}
+});

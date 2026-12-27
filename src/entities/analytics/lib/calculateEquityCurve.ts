@@ -24,8 +24,11 @@ function round(value: number): number {
 }
 
 export function calculateEquityCurve(trades: readonly Trade[], scope: AnalyticsScope): EquityCurve {
-    const scoped = getScopedTrades(trades, scope);
+    return calculateScopedEquityCurve(getScopedTrades(trades, scope));
+}
 
+/** Expects trades already scoped and ordered by close time, open time and ID. */
+export function calculateScopedEquityCurve(scoped: readonly Trade[]): EquityCurve {
     if (scoped.length === 0) {
         return {
             startingBalance: null,

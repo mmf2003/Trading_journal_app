@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { format } from "date-fns";
 import {
     Area,
@@ -12,10 +12,8 @@ import {
 } from "recharts";
 
 import { useAppSelector } from "../../../app/store/hooks";
-import { calculateDrawdown } from "../../../entities/analytics/lib/calculateDrawdown";
-import { calculateEquityCurve } from "../../../entities/analytics/lib/calculateEquityCurve";
+import { selectDrawdown } from "../../../entities/analytics/model/dashboardSelectors";
 import type { AnalyticsScope } from "../../../entities/analytics/model/types";
-import { selectAllTrades } from "../../../entities/trade/model/selectors";
 
 import "./DrawdownChart.css";
 
@@ -45,16 +43,12 @@ function percentage(value: number | null) {
     return value === null ? "—" : `${numberFormat.format(value)}%`;
 }
 
-export function DrawdownChart({ scope }: { scope: AnalyticsScope }) {
-    const trades = useAppSelector(selectAllTrades);
+export const DrawdownChart = memo(function DrawdownChart({ scope }: { scope: AnalyticsScope }) {
     const dateFormat = useAppSelector((state) => state.settings.dateFormat);
     const [mode, setMode] = useState<ChartMode>("amount");
     const { accountId, accountCurrency } = scope;
 
-    const drawdown = useMemo(
-        () => calculateDrawdown(calculateEquityCurve(trades, { accountId, accountCurrency })),
-        [trades, accountId, accountCurrency],
-    );
+    const drawdown = useAppSelector((state) => selectDrawdown(state, accountId, accountCurrency));
 
     const hasPercentage = drawdown.maxDrawdownPercent !== null;
     const activeMode = mode === "percent" && hasPercentage ? "percent" : "amount";
@@ -222,4 +216,4 @@ export function DrawdownChart({ scope }: { scope: AnalyticsScope }) {
             )}
         </section>
     );
-}
+});

@@ -65,7 +65,7 @@ function input(
     };
 }
 
-function mount(trades: Trade[]) {
+async function mount(trades: Trade[]) {
     const store = configureStore({
         reducer: { trades: tradesReducer, settings: settingsReducer },
     });
@@ -77,6 +77,7 @@ function mount(trades: Trade[]) {
             </MemoryRouter>
         </Provider>,
     );
+    await screen.findByRole("region", { name: "Drawdown analytics" });
     return store;
 }
 
@@ -86,15 +87,19 @@ const chart = () => within(region());
 afterEach(cleanup);
 
 describe("Dashboard drawdown analytics", () => {
-    it("shows empty state with unavailable metrics", () => {
-        mount([]);
+    it("shows empty state with unavailable metrics", async () => {
+        await mount([]);
         expect(chart().getByText("Add a completed trade to calculate drawdown.")).toBeTruthy();
         expect(chart().getAllByText("—")).toHaveLength(6);
         expect(chart().queryByRole("group", { name: "Drawdown units" })).toBeNull();
     });
 
-    it("renders the peak, current and maximum drawdown, and recovery factor", () => {
-        mount([createTrade(input(100, 1)), createTrade(input(-50, 2)), createTrade(input(200, 3))]);
+    it("renders the peak, current and maximum drawdown, and recovery factor", async () => {
+        await mount([
+            createTrade(input(100, 1)),
+            createTrade(input(-50, 2)),
+            createTrade(input(200, 3)),
+        ]);
         expect(chart().getByText("10,250.00 USD")).toBeTruthy();
         expect(chart().getByText("0.00 USD")).toBeTruthy();
         expect(chart().getByText("50.00 USD")).toBeTruthy();
@@ -102,8 +107,8 @@ describe("Dashboard drawdown analytics", () => {
         expect(chart().getByText("5.00")).toBeTruthy();
     });
 
-    it("renders a real Recharts area and switches between currency and percentages", () => {
-        mount([createTrade(input(-50, 1))]);
+    it("renders a real Recharts area and switches between currency and percentages", async () => {
+        await mount([createTrade(input(-50, 1))]);
         expect(region().querySelector(".recharts-area-area")?.getAttribute("d")).toMatch(/^M/);
         const button = chart().getByRole("button", { name: "%" });
         fireEvent.click(button);
@@ -113,14 +118,14 @@ describe("Dashboard drawdown analytics", () => {
         expect(chart().getByLabelText("Drawdown in USD")).toBeTruthy();
     });
 
-    it("disables percentage mode for a nonpositive high-water mark", () => {
-        mount([createTrade(input(-50, 1, { accountBalance: 0 }))]);
+    it("disables percentage mode for a nonpositive high-water mark", async () => {
+        await mount([createTrade(input(-50, 1, { accountBalance: 0 }))]);
         expect(chart().getByRole<HTMLButtonElement>("button", { name: "%" }).disabled).toBe(true);
         expect(chart().getByLabelText("Drawdown in USD")).toBeTruthy();
     });
 
-    it("switches accounts and currencies without mixing results or keeping invalid percentage mode", () => {
-        mount([
+    it("switches accounts and currencies without mixing results or keeping invalid percentage mode", async () => {
+        await mount([
             createTrade(input(-50, 1)),
             createTrade(input(-25, 1, { accountCurrency: "EUR", accountBalance: 0 })),
         ]);
@@ -133,9 +138,9 @@ describe("Dashboard drawdown analytics", () => {
         expect(chart().getByRole<HTMLButtonElement>("button", { name: "%" }).disabled).toBe(true);
     });
 
-    it("updates peak and drawdown after add, edit and delete", () => {
+    it("updates peak and drawdown after add, edit and delete", async () => {
         const first = createTrade(input(100, 1));
-        const store = mount([first]);
+        const store = await mount([first]);
         const lossInput = input(-50, 2);
         const loss = createTrade(lossInput);
         act(() => {

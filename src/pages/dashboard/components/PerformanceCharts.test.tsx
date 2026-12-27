@@ -105,8 +105,9 @@ describe("Performance charts", () => {
         for (const name of chartNames) expect(screen.queryByRole("region", { name })).toBeNull();
     });
 
-    it("renders all five actual Recharts SVGs on the Dashboard", () => {
+    it("renders all five actual Recharts SVGs on the Dashboard", async () => {
         mount([trade(100), trade(-50, new Date(2026, 11, 2, 9))], true);
+        await screen.findByRole("region", { name: "Performance charts" });
         for (const name of chartNames) {
             const section = screen.getByRole("region", { name });
             expect(section.querySelector("svg.recharts-surface")).toBeTruthy();
@@ -197,7 +198,7 @@ describe("Performance charts", () => {
         expect(screen.getByText("Add a completed trade to see performance charts.")).toBeTruthy();
     });
 
-    it("changes all chart data when switching account or currency in the Dashboard", () => {
+    it("changes all chart data when switching account or currency in the Dashboard", async () => {
         mount(
             [
                 trade(100),
@@ -206,6 +207,7 @@ describe("Performance charts", () => {
             ],
             true,
         );
+        await screen.findByRole("region", { name: "Performance charts" });
         expect(shown("Daily P&L").textContent).toBe("+100.00 USD");
         fireEvent.change(screen.getByLabelText("Account / currency"), {
             target: { value: JSON.stringify(["default-account", "EUR"]) },
