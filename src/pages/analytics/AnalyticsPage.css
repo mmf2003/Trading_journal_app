@@ -1,292 +1,370 @@
-.advanced-analytics {
+.trading-calendar {
     display: grid;
     gap: 20px;
-    min-width: 0;
-    color: #f8fafc;
-    text-align: left;
+    color: var(--color-text);
     font-size: 14px;
+    min-width: 0;
+    text-align: left;
 }
 
-.advanced-analytics h2,
-.advanced-analytics h3 {
-    margin: 0;
-    color: #f8fafc;
+.trading-calendar h2,
+.trading-calendar h3 {
+    color: var(--color-text);
     font-weight: 700;
+    margin: 0;
 }
 
-.advanced-analytics h2 {
+.trading-calendar h2 {
     font-size: clamp(23px, 3vw, 30px);
     margin-bottom: 6px;
 }
 
-.advanced-analytics h3 {
+.trading-calendar h3 {
     font-size: 17px;
 }
 
-.advanced-analytics p {
-    color: #94a3b8;
+.trading-calendar p {
+    margin: 0;
     line-height: 1.5;
+    color: var(--color-muted);
     overflow-wrap: anywhere;
 }
 
-.advanced-analytics__header,
-.advanced-analytics__breakdown-header,
-.advanced-analytics__pagination {
+.trading-calendar__section-header,
+.trading-calendar__toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 12px;
 }
 
-.advanced-analytics__primary,
-.advanced-analytics button,
-.advanced-analytics input,
-.advanced-analytics select {
-    box-sizing: border-box;
-    min-width: 0;
-    max-width: 100%;
-    padding: 9px 12px;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    background: #111c30;
-    color: #f8fafc;
-    font: inherit;
-    color-scheme: dark;
-}
-
-.advanced-analytics button,
-.advanced-analytics select,
-.advanced-analytics__primary {
-    cursor: pointer;
-}
-
-.advanced-analytics__primary,
-.advanced-analytics button[aria-pressed="true"] {
-    background: #2563eb;
-    border-color: #2563eb;
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.advanced-analytics button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.advanced-analytics :focus-visible {
-    outline: 2px solid #93c5fd;
-    outline-offset: 3px;
-}
-
-.advanced-analytics__panel {
+.trading-calendar__panel {
     display: grid;
     gap: 16px;
     min-width: 0;
     padding: 18px;
-    border: 1px solid #243249;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: #0f172a;
+    background: var(--color-surface);
 }
 
-.advanced-analytics__panel[role="alert"] {
+.trading-calendar__panel[role="alert"] {
     border-color: #9f454c;
 }
 
-.advanced-analytics__filters {
+.trading-calendar__toolbar {
     display: flex;
-    flex-wrap: wrap;
     align-items: flex-end;
-    gap: 12px;
 }
 
-.advanced-analytics label {
+.trading-calendar__toolbar label {
+    flex: 1 1 180px;
+    min-width: 0;
     display: grid;
     gap: 6px;
-    min-width: 0;
+    color: var(--color-muted);
     font-size: 12px;
     font-weight: 600;
-    color: #94a3b8;
 }
 
-.advanced-analytics__filters label:first-child {
-    flex: 1 1 200px;
-}
-
-.advanced-analytics__metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.advanced-analytics__dimensions,
-.advanced-analytics__pagination > div {
+.trading-calendar__controls,
+.trading-calendar__pagination > div {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-.advanced-analytics__chart {
-    display: grid;
-    gap: 12px;
+.trading-calendar__primary,
+.trading-calendar button,
+.trading-calendar select {
+    box-sizing: border-box;
+    max-width: 100%;
     min-width: 0;
-    padding: 14px;
-    background: #0b1222;
-    border-radius: 10px;
+    cursor: pointer;
+    padding: 9px 12px;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-control-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font: inherit;
+    color-scheme: dark;
 }
 
-.advanced-analytics__axis {
+.trading-calendar__primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.trading-calendar button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.trading-calendar :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.trading-calendar__metrics {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(50px, 1.2fr) minmax(0, 1fr);
-    gap: 10px;
-    font-size: 11px;
-    color: #94a3b8;
-}
-
-.advanced-analytics__axis > div {
-    grid-column: 2;
-    display: flex;
-    justify-content: space-between;
-    gap: 2px;
-}
-
-.advanced-analytics__chart ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
-.advanced-analytics__chart li {
+.trading-calendar__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(50px, 1.2fr) minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    min-width: 0;
+}
+
+.trading-calendar__weekday {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-muted);
+    padding: 4px 0;
+}
+
+.trading-calendar button.trading-calendar__day,
+.trading-calendar__outside {
+    min-width: 0;
+    min-height: 82px;
+    border: 1px solid #29374b;
+    padding: 7px;
+    border-radius: 8px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.trading-calendar button.trading-calendar__day {
+    background: var(--day-color, var(--color-surface-raised));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    color: var(--color-text);
+}
+
+.trading-calendar__outside {
+    opacity: 0.5;
+    border: 1px dashed var(--color-border);
+    background: #0b1222;
+}
+
+.trading-calendar .tone-empty {
+    --day-color: var(--color-surface-raised);
+}
+.trading-calendar .tone-flat {
+    --day-color: var(--color-control-border);
+}
+.trading-calendar .tone-profit-1 {
+    --day-color: #16382e;
+}
+.trading-calendar .tone-profit-2 {
+    --day-color: #14503a;
+}
+.trading-calendar .tone-profit-3 {
+    --day-color: #176451;
+}
+.trading-calendar .tone-loss-1 {
+    --day-color: #40252f;
+}
+.trading-calendar .tone-loss-2 {
+    --day-color: #612c3d;
+}
+.trading-calendar .tone-loss-3 {
+    --day-color: #82384b;
+}
+
+.trading-calendar button.trading-calendar__day:hover {
+    border-color: var(--color-focus);
+}
+
+.trading-calendar button.trading-calendar__day[aria-pressed="true"] {
+    outline: 2px solid #60a5fa;
+    outline-offset: -2px;
+}
+
+.trading-calendar__day[aria-current="date"] .trading-calendar__day-number {
+    color: #bfdbfe;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.trading-calendar__day-number {
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 600;
+}
+
+.trading-calendar__day-pnl {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.trading-calendar__day-count {
+    font-size: 10px;
+    color: #e2e8f0;
+    line-height: 1.2;
+}
+
+.trading-calendar__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 11px;
+    color: var(--color-muted);
     align-items: center;
+}
+
+.trading-calendar__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    overflow-wrap: anywhere;
+}
+
+.trading-calendar__legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    flex: none;
+    border-radius: 3px;
+    background: var(--day-color);
+    border: 1px solid #475569;
+}
+
+.trading-calendar__day-total {
+    font-size: 20px;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
 
-.advanced-analytics__chart li > strong {
-    text-align: right;
-    font-size: 12px;
-}
-
-.advanced-analytics__bar-label {
-    display: grid;
-    gap: 2px;
-    font-size: 12px;
-}
-
-.advanced-analytics__bar-label span {
-    font-size: 11px;
-    color: #94a3b8;
-}
-
-.advanced-analytics__track {
-    position: relative;
-    height: 14px;
-    background: #1e293b;
-    border-radius: 4px;
-}
-
-.advanced-analytics__track::after {
-    position: absolute;
-    content: "";
-    left: 50%;
-    top: -3px;
-    bottom: -3px;
-    width: 1px;
-    background: #94a3b8;
-}
-
-.advanced-analytics__bar {
-    position: absolute;
-    height: 100%;
-    border-radius: 3px;
-}
-
-.advanced-analytics .is-positive {
+.trading-calendar .is-positive {
     color: #34d399;
 }
-
-.advanced-analytics .is-negative {
+.trading-calendar .is-negative {
     color: #fb7185;
 }
 
-.advanced-analytics__bar.is-positive {
-    background: #34d399;
-}
-
-.advanced-analytics__bar.is-negative {
-    background: #fb7185;
-}
-
-.advanced-analytics__table-scroll {
+.trading-calendar__table-scroll {
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
 }
 
-.advanced-analytics table {
+.trading-calendar table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
 
-.advanced-analytics th,
-.advanced-analytics td {
-    padding: 10px 8px;
-    border-bottom: 1px solid #243249;
+.trading-calendar th,
+.trading-calendar td {
     text-align: right;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--color-border);
     white-space: nowrap;
 }
 
-.advanced-analytics th:first-child {
+.trading-calendar th:first-child {
     text-align: left;
-    min-width: 90px;
-    max-width: 180px;
-    white-space: normal;
-    overflow-wrap: anywhere;
 }
 
-.advanced-analytics thead th {
-    color: #94a3b8;
+.trading-calendar thead th {
+    color: var(--color-muted);
 }
 
-.advanced-analytics__pagination,
-.advanced-analytics__note {
-    font-size: 12px;
-    color: #94a3b8;
+.trading-calendar table a {
+    color: var(--color-focus);
 }
 
-.advanced-analytics__empty {
-    padding: 24px 0;
+.trading-calendar__capitalize {
+    text-transform: capitalize;
+}
+
+.trading-calendar__reports {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.trading-calendar__empty {
+    padding: 24px 12px;
     text-align: center;
+    color: var(--color-muted);
 }
 
-@media (max-width: 850px) {
-    .advanced-analytics__metrics {
-        grid-template-columns: 1fr;
+.trading-calendar__pagination {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+@media (min-width: 1400px) {
+    .trading-calendar__metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 480px) {
-    .advanced-analytics__panel {
-        padding: 12px;
+@media (max-width: 580px) {
+    .trading-calendar__panel {
+        padding: 10px;
     }
 
-    .advanced-analytics__filters > label {
-        flex: 1 1 100%;
+    .trading-calendar__grid {
+        gap: 3px;
     }
 
-    .advanced-analytics__axis,
-    .advanced-analytics__chart li {
-        grid-template-columns: minmax(0, 1fr) minmax(50px, 1fr);
+    .trading-calendar button.trading-calendar__day,
+    .trading-calendar__outside {
+        padding: 4px 2px;
+        min-height: 62px;
+        border-radius: 5px;
     }
 
-    .advanced-analytics__chart li > strong {
-        grid-column: 1 / -1;
+    .trading-calendar__day-pnl,
+    .trading-calendar__day-number {
+        font-size: 10px;
+    }
+
+    .trading-calendar__day-count {
+        font-size: 9px;
+    }
+
+    .trading-calendar__metrics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.trading-calendar__grid-scroll {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px;
+}
+
+.trading-calendar__controls button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+@media (max-width: 580px) {
+    .trading-calendar__grid {
+        min-width: 420px;
+    }
+
+    .trading-calendar button.trading-calendar__day {
+        min-height: 66px;
+    }
+
+    .trading-calendar__day-pnl,
+    .trading-calendar__day-number {
+        font-size: 11px;
     }
 }

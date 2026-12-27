@@ -3,13 +3,13 @@
     flex-direction: column;
     gap: 20px;
     min-width: 0;
-    color: #f8fafc;
+    color: var(--color-text);
     text-align: left;
 }
 
 .trade-details__back {
     align-self: flex-start;
-    color: #93c5fd;
+    color: var(--color-focus);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -36,7 +36,7 @@
 .trade-details__header p,
 .trade-details__card p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .trade-details__badges {
@@ -65,7 +65,7 @@
 }
 
 .trade-details--breakeven {
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .trade-details__summary,
@@ -85,15 +85,15 @@
 .trade-details__card {
     min-width: 0;
     padding: 20px;
-    border: 1px solid #21304a;
+    border: 1px solid var(--color-border);
     border-radius: 16px;
-    background: #0f172a;
+    background: var(--color-surface);
     overflow-wrap: anywhere;
 }
 
 .trade-details__summary span {
     display: block;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 13px;
     margin-bottom: 10px;
 }
@@ -122,7 +122,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 11px 0;
-    border-bottom: 1px solid #21304a;
+    border-bottom: 1px solid var(--color-border);
     font-size: 14px;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .trade-details__row dt {
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .trade-details__row dd {
@@ -153,13 +153,13 @@
     padding: 10px 16px;
     border: 0;
     border-radius: 8px;
-    background: #2563eb;
+    background: var(--color-primary);
     color: #fff;
     cursor: pointer;
 }
 
 .trade-details__button:hover {
-    background: #1d4ed8;
+    background: var(--color-primary-hover);
 }
 
 @media (max-width: 850px) {

@@ -1,8 +1,5 @@
+import { AuthPlaceholder } from "../../shared/ui/auth-placeholder/AuthPlaceholder";
+
 export function RegisterPage() {
-    return (
-        <section>
-            <h1>Create account</h1>
-            <p>Register a new Trading Journal account.</p>
-        </section>
-    );
+    return <AuthPlaceholder title="Create account" />;
 }

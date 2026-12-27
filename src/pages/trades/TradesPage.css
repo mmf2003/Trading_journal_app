@@ -3,7 +3,7 @@
     flex-direction: column;
     gap: 20px;
     min-width: 0;
-    color: #f8fafc;
+    color: var(--color-text);
     text-align: left;
 }
 
@@ -22,7 +22,7 @@
 
 .trades-page__header h2 {
     margin: 0 0 8px;
-    color: #f8fafc;
+    color: var(--color-text);
     font-size: 28px;
 }
 
@@ -30,7 +30,7 @@
 .trades-page__notice p,
 .trades-page__pagination p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 /* Buttons */
@@ -43,7 +43,7 @@
     border: 1px solid transparent;
     border-radius: 9px;
     color: #fff;
-    background: #2563eb;
+    background: var(--color-primary);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -51,17 +51,17 @@
 }
 
 .trades-page__button:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: var(--color-primary-hover);
 }
 
 .trades-page__button--secondary {
-    border-color: #334155;
+    border-color: var(--color-control-border);
     background: #111827;
-    color: #cbd5e1;
+    color: var(--color-label);
 }
 
 .trades-page__button--secondary:hover:not(:disabled) {
-    background: #1e293b;
+    background: var(--color-surface-hover);
 }
 
 .trades-page__button:disabled {
@@ -74,9 +74,9 @@
 .trades-page__panel,
 .trades-page__notice {
     min-width: 0;
-    border: 1px solid #21304a;
+    border: 1px solid var(--color-border);
     border-radius: 16px;
-    background: #0f172a;
+    background: var(--color-surface);
 }
 
 .trades-page__notice {
@@ -91,7 +91,7 @@
 
 .trades-page__notice--inline {
     border: 0;
-    border-top: 1px solid #21304a;
+    border-top: 1px solid var(--color-border);
     border-radius: 0 0 16px 16px;
 }
 
@@ -123,7 +123,7 @@
     gap: 8px;
     font-size: 13px;
     font-weight: 600;
-    color: #cbd5e1;
+    color: var(--color-label);
 }
 
 .trades-page__field input,
@@ -133,10 +133,10 @@
     width: 100%;
     min-height: 42px;
     padding: 8px 10px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 9px;
-    color: #f8fafc;
-    background: #070e1e;
+    color: var(--color-text);
+    background: var(--color-input);
     font: inherit;
     font-weight: 400;
     color-scheme: dark;
@@ -174,7 +174,7 @@
 
 .trades-page__count {
     margin: 0;
-    color: #cbd5e1;
+    color: var(--color-label);
     font-size: 14px;
     font-weight: 600;
 }
@@ -184,7 +184,7 @@
     align-items: center;
     gap: 10px;
     font-size: 13px;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .trades-page__page-size select {
@@ -212,16 +212,16 @@
 .trades-page__table th,
 .trades-page__table td {
     padding: 14px 16px;
-    border-top: 1px solid #21304a;
+    border-top: 1px solid var(--color-border);
     text-align: left;
     white-space: nowrap;
 }
 
 .trades-page__table th {
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 12px;
     font-weight: 600;
-    background: #111c30;
+    background: var(--color-surface-raised);
 }
 
 .trades-page__table tbody tr:hover {
@@ -252,7 +252,7 @@
 
 .trades-page__badge--breakeven {
     background: rgba(148, 163, 184, 0.13);
-    color: #cbd5e1;
+    color: var(--color-label);
 }
 
 /* P&L */
@@ -268,13 +268,13 @@
 }
 
 .trades-page__pnl--breakeven {
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 /* Pagination */
 
 .trades-page__pagination {
-    border-top: 1px solid #21304a;
+    border-top: 1px solid var(--color-border);
     font-size: 13px;
 }
 
@@ -283,7 +283,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    color: #cbd5e1;
+    color: var(--color-label);
 }
 
 /* Responsive */
@@ -303,5 +303,50 @@
     .trades-page__toolbar,
     .trades-page__pagination {
         padding: 14px;
+    }
+}
+
+.trades-page {
+    font-size: 14px;
+}
+
+.trades-page__button {
+    min-height: 44px;
+}
+
+.trades-page__empty-icon {
+    color: var(--color-focus);
+}
+
+.trades-page__table[data-compact="true"] th,
+.trades-page__table[data-compact="true"] td {
+    padding: 7px 12px;
+}
+
+.trades-page__table[data-compact="true"] .trades-page__button {
+    min-height: 36px;
+    padding: 6px 12px;
+}
+
+.trades-page__field input::placeholder {
+    color: var(--color-muted);
+}
+
+@media (max-width: 480px) {
+    .trades-page__header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .trades-page__header h2 {
+        font-size: 24px;
+    }
+
+    .trades-page__pagination-controls {
+        gap: 8px;
+    }
+
+    .trades-page__page-size {
+        flex-wrap: wrap;
     }
 }

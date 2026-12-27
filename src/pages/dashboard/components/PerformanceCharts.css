@@ -1,6 +1,6 @@
 .performance-charts {
     min-width: 0;
-    color: #f8fafc;
+    color: var(--color-text);
 }
 
 .performance-charts > header {
@@ -11,12 +11,12 @@
     margin: 0 0 6px;
     font-size: 22px;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--color-text);
 }
 
 .performance-charts p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 1.5;
     overflow-wrap: anywhere;
@@ -37,9 +37,9 @@
 .performance-charts__empty {
     min-width: 0;
     padding: 18px;
-    border: 1px solid #243249;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: #0f172a;
+    background: var(--color-surface);
 }
 
 .performance-charts__empty {
@@ -100,7 +100,7 @@
     grid-template-columns: 10px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 10px;
-    color: #cbd5e1;
+    color: var(--color-label);
     font-variant-numeric: tabular-nums;
 }
 
@@ -126,12 +126,12 @@
 .performance-charts__table th,
 .performance-charts__table td {
     padding: 9px 6px;
-    border-bottom: 1px solid #243249;
+    border-bottom: 1px solid var(--color-border);
     white-space: nowrap;
 }
 
 .performance-charts__table thead th {
-    color: #94a3b8;
+    color: var(--color-muted);
     font-weight: 600;
 }
 
@@ -151,14 +151,14 @@
     gap: 8px;
     margin-top: 12px;
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .performance-charts__pagination button {
     padding: 7px 10px;
-    background: #1e293b;
-    color: #f8fafc;
-    border: 1px solid #334155;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+    border: 1px solid var(--color-control-border);
     border-radius: 7px;
     font: inherit;
     cursor: pointer;
@@ -170,7 +170,7 @@
 }
 
 .performance-charts__pagination button:focus-visible {
-    outline: 2px solid #93c5fd;
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
 }
 
@@ -187,5 +187,26 @@
 
     .performance-charts__plot {
         height: 200px;
+    }
+}
+
+.performance-charts__table-scroll {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.performance-charts__legend li > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .performance-charts__legend li {
+        grid-template-columns: 10px minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .performance-charts__legend li > :last-child {
+        grid-column: 2 / -1;
     }
 }

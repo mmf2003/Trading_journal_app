@@ -1,57 +1,71 @@
 .app-layout {
-    display: flex;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    align-items: start;
     min-height: 100vh;
-    background-color: #020617;
+    min-height: 100dvh;
+    background: var(--color-bg, #020617);
 }
 
 .app-layout__content {
-    flex: 1;
     min-width: 0;
 }
 
 .app-layout__main {
-    padding: 32px;
+    width: 100%;
+    max-width: 1760px;
+    min-width: 0;
+    padding: clamp(20px, 2.5vw, 36px);
+    margin-inline: auto;
 }
 
-@media (max-width: 720px) {
+.app-layout__main:focus {
+    outline: none;
+}
+
+.app-layout__main:focus-visible {
+    outline: 2px solid var(--color-focus, #93c5fd);
+    outline-offset: -3px;
+}
+
+.app-layout__skip-link {
+    position: fixed;
+    z-index: 100;
+    top: 8px;
+    left: 8px;
+    transform: translateY(calc(-100% - 16px));
+    padding: 12px 18px;
+    border-radius: var(--radius-control, 9px);
+    background: var(--color-primary, #2563eb);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.app-layout__skip-link:focus {
+    transform: none;
+}
+
+@media (max-width: 900px) {
     .app-layout {
-        flex-direction: column;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .app-layout__main {
-        padding: 16px;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .app-layout__main {
+        padding: 16px 12px 28px;
     }
 
-    .app-layout > .sidebar {
-        width: 100%;
-        min-height: auto;
-        box-sizing: border-box;
-        padding: 14px;
-        border-right: 0;
-        border-bottom: 1px solid #1e293b;
-    }
-
-    .app-layout .sidebar__logo {
-        padding-bottom: 12px;
-    }
-
-    .app-layout .sidebar__navigation {
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
-    .app-layout .sidebar__link {
-        flex: 1 1 auto;
-        padding: 8px 10px;
-        font-size: 13px;
-        text-decoration: none;
-        text-align: center;
-    }
-
-    .app-layout .header {
-        min-height: auto;
-        padding: 16px;
-        gap: 12px;
-        flex-wrap: wrap;
+    /* Prevent narrow native date fields or long select options from widening forms.
+       16px also avoids automatic input zoom on mobile Safari. */
+    .app-layout__main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+        min-width: 0;
+        max-width: 100%;
+        font-size: 16px;
     }
 }

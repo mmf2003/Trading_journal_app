@@ -1,12 +1,4 @@
-import {
-    Settings,
-    Wallet,
-    CalendarDays,
-    Bell,
-    LayoutGrid,
-    RotateCcw,
-    CheckCircle2,
-} from "lucide-react";
+import { Settings, Wallet, CalendarDays, Bell, LayoutGrid, RotateCcw } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
@@ -48,16 +40,6 @@ export function SettingsPage() {
                     <RotateCcw size={16} />
                     Reset defaults
                 </button>
-            </div>
-
-            <div className="settings-status">
-                <CheckCircle2 size={18} />
-
-                <div>
-                    <strong>Redux Store Connected</strong>
-
-                    <p>Settings are synchronized with the application state.</p>
-                </div>
             </div>
 
             <div className="settings-grid">
@@ -192,7 +174,7 @@ export function SettingsPage() {
                         <div>
                             <strong>Compact mode</strong>
 
-                            <p>Prefer more compact data tables.</p>
+                            <p>Reduce row spacing in the trading history table.</p>
                         </div>
 
                         <button

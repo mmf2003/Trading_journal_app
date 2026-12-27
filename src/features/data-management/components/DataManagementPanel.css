@@ -15,7 +15,7 @@
 }
 .data-management h3,
 .data-management h4 {
-    color: #f8fafc;
+    color: var(--color-text);
     font-weight: 600;
     margin: 0 0 4px;
 }
@@ -36,8 +36,8 @@
     gap: 10px;
     min-width: 0;
     padding: 16px;
-    background: #0f172a;
-    border: 1px solid #263244;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
 }
 .data-management__option p {
@@ -50,11 +50,11 @@
     gap: 8px;
     min-width: 0;
     max-width: 100%;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 8px;
     padding: 10px 12px;
-    background: #1e293b;
-    color: #f8fafc;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
     font: inherit;
     font-size: 13px;
     cursor: pointer;
@@ -65,12 +65,12 @@
     cursor: not-allowed;
 }
 .data-management button.data-management__primary {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
 }
 .data-management button:focus-visible,
 .data-management input:focus-visible {
-    outline: 2px solid #93c5fd;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
 }
 .data-management__file {
@@ -78,31 +78,31 @@
     gap: 8px;
     min-width: 0;
     font-size: 13px;
-    color: #cbd5e1;
+    color: var(--color-label);
 }
 .data-management__file svg {
-    color: #93c5fd;
+    color: var(--color-focus);
 }
 .data-management__file input {
     min-width: 0;
     max-width: 100%;
     font: inherit;
-    color: #cbd5e1;
+    color: var(--color-label);
 }
 .data-management__file input::file-selector-button {
     padding: 7px 10px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 6px;
     margin-right: 10px;
-    background: #1e293b;
-    color: #f8fafc;
+    background: var(--color-surface-hover);
+    color: var(--color-text);
     cursor: pointer;
 }
 .data-management__preview {
     display: grid;
     gap: 12px;
     padding: 12px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 8px;
     background: #111827;
     min-width: 0;
@@ -115,32 +115,32 @@
 }
 .data-management__preview dl > div {
     padding: 10px;
-    background: #0f172a;
-    border: 1px solid #263244;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 6px;
     min-width: 0;
 }
 .data-management__preview dt {
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 .data-management__preview dd {
     margin: 3px 0 0;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--color-text);
     overflow-wrap: anywhere;
 }
 .data-management__checkbox {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    color: #cbd5e1;
+    color: var(--color-label);
     font-size: 13px;
     overflow-wrap: anywhere;
 }
 .data-management__checkbox input {
     flex: none;
-    accent-color: #2563eb;
+    accent-color: var(--color-primary);
 }
 .data-management__actions {
     display: flex;

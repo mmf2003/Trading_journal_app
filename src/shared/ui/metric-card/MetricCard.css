@@ -6,9 +6,9 @@
     min-height: 148px;
     box-sizing: border-box;
     padding: 20px;
-    border: 1px solid #243249;
+    border: 1px solid var(--color-border);
     border-radius: 16px;
-    background: #0f172a;
+    background: var(--color-surface);
     text-align: left;
 }
 
@@ -17,7 +17,7 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1.4;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .metric-card__value {
@@ -26,7 +26,7 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
     overflow-wrap: anywhere;
-    color: #f8fafc;
+    color: var(--color-text);
 }
 
 .metric-card--positive .metric-card__value {
@@ -41,7 +41,7 @@
     margin: auto 0 0;
     font-size: 12px;
     line-height: 1.5;
-    color: #94a3b8;
+    color: var(--color-muted);
     overflow-wrap: anywhere;
 }
 

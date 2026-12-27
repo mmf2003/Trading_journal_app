@@ -210,7 +210,12 @@ function PnlChart({
             </div>
 
             {showTable && (
-                <div className="performance-charts__table-scroll">
+                <div
+                    className="performance-charts__table-scroll"
+                    role="region"
+                    aria-label={`Scrollable ${title} table`}
+                    tabIndex={0}
+                >
                     <table className="performance-charts__table">
                         <thead>
                             <tr>

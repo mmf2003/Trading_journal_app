@@ -3,7 +3,7 @@
     flex-direction: column;
     gap: 24px;
     min-width: 0;
-    color: #f8fafc;
+    color: var(--color-text);
     text-align: left;
 }
 
@@ -21,14 +21,14 @@
     margin: 0 0 8px;
     font-size: clamp(23px, 3vw, 30px);
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--color-text);
 }
 
 .dashboard-page__intro p,
 .dashboard-page__toolbar p,
 .dashboard-page__notice p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 14px;
     line-height: 1.5;
     overflow-wrap: anywhere;
@@ -46,28 +46,28 @@
     font-size: 14px;
     font-weight: 600;
     color: #ffffff;
-    background-color: #2563eb;
+    background-color: var(--color-primary);
     text-decoration: none;
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
 
 .dashboard-page__button:hover {
-    background-color: #1d4ed8;
+    background-color: var(--color-primary-hover);
 }
 
 .dashboard-page__button:focus-visible,
 .dashboard-page__scope select:focus-visible {
-    outline: 2px solid #93c5fd;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
 }
 
 .dashboard-page__toolbar,
 .dashboard-page__notice {
     padding: 16px 18px;
-    border: 1px solid #243249;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: #0f172a;
+    background: var(--color-surface);
 }
 
 .dashboard-page__scope {
@@ -78,7 +78,7 @@
     min-width: 0;
     font-size: 13px;
     font-weight: 600;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .dashboard-page__scope select {
@@ -86,10 +86,10 @@
     max-width: 100%;
     box-sizing: border-box;
     padding: 10px 12px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 9px;
-    background: #111c30;
-    color: #f8fafc;
+    background: var(--color-surface-raised);
+    color: var(--color-text);
     color-scheme: dark;
     font: inherit;
     cursor: pointer;
@@ -102,7 +102,7 @@
 .dashboard-page__notice h3 {
     margin: 0 0 5px;
     font-size: 16px;
-    color: #f8fafc;
+    color: var(--color-text);
 }
 
 .dashboard-page__notice--error {

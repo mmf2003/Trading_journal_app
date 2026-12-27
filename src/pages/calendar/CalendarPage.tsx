@@ -59,49 +59,56 @@ function MonthGrid({
     onSelect: (date: string) => void;
 }) {
     return (
-        <div className="trading-calendar__grid" role="group" aria-label="Monthly calendar">
-            {calendarWeekdays.map((name) => (
-                <span className="trading-calendar__weekday" key={name}>
-                    {name}
-                </span>
-            ))}
-            {weeks.flatMap((week) =>
-                week.days.map((day, index) =>
-                    day ? (
-                        <button
-                            type="button"
-                            key={day.key}
-                            className={`trading-calendar__day tone-${calendarDayTone(day, maximum)}`}
-                            aria-label={`${day.key}, ${day.trades.length ? money(day.metrics.netPnl, currency) : "no trades"}, ${day.trades.length} trades`}
-                            aria-pressed={selected === day.key}
-                            aria-current={today === day.key ? "date" : undefined}
-                            onClick={() => onSelect(day.key)}
-                            title={`${format(day.date, "MMMM d, yyyy")} · ${day.trades.length ? money(day.metrics.netPnl, currency) : "No trades"}`}
-                        >
-                            <span className="trading-calendar__day-number">
-                                {day.date.getDate()}
-                            </span>
-                            {day.trades.length > 0 && (
-                                <>
-                                    <strong className="trading-calendar__day-pnl">
-                                        {compactSigned(day.metrics.netPnl)}
-                                    </strong>
-                                    <span className="trading-calendar__day-count">
-                                        {day.trades.length}{" "}
-                                        {day.trades.length === 1 ? "trade" : "trades"}
-                                    </span>
-                                </>
-                            )}
-                        </button>
-                    ) : (
-                        <div
-                            key={`${week.key}-empty-${index}`}
-                            className="trading-calendar__outside"
-                            aria-hidden="true"
-                        />
+        <div
+            className="trading-calendar__grid-scroll"
+            role="region"
+            aria-label="Scrollable monthly calendar"
+            tabIndex={0}
+        >
+            <div className="trading-calendar__grid" role="group" aria-label="Monthly calendar">
+                {calendarWeekdays.map((name) => (
+                    <span className="trading-calendar__weekday" key={name}>
+                        {name}
+                    </span>
+                ))}
+                {weeks.flatMap((week) =>
+                    week.days.map((day, index) =>
+                        day ? (
+                            <button
+                                type="button"
+                                key={day.key}
+                                className={`trading-calendar__day tone-${calendarDayTone(day, maximum)}`}
+                                aria-label={`${day.key}, ${day.trades.length ? money(day.metrics.netPnl, currency) : "no trades"}, ${day.trades.length} trades`}
+                                aria-pressed={selected === day.key}
+                                aria-current={today === day.key ? "date" : undefined}
+                                onClick={() => onSelect(day.key)}
+                                title={`${format(day.date, "MMMM d, yyyy")} · ${day.trades.length ? money(day.metrics.netPnl, currency) : "No trades"}`}
+                            >
+                                <span className="trading-calendar__day-number">
+                                    {day.date.getDate()}
+                                </span>
+                                {day.trades.length > 0 && (
+                                    <>
+                                        <strong className="trading-calendar__day-pnl">
+                                            {compactSigned(day.metrics.netPnl)}
+                                        </strong>
+                                        <span className="trading-calendar__day-count">
+                                            {day.trades.length}{" "}
+                                            {day.trades.length === 1 ? "trade" : "trades"}
+                                        </span>
+                                    </>
+                                )}
+                            </button>
+                        ) : (
+                            <div
+                                key={`${week.key}-empty-${index}`}
+                                className="trading-calendar__outside"
+                                aria-hidden="true"
+                            />
+                        ),
                     ),
-                ),
-            )}
+                )}
+            </div>
         </div>
     );
 }

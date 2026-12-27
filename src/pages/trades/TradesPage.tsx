@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { Link } from "react-router-dom";
+import { ClipboardList } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "../../app/store/hooks";
 
@@ -47,6 +48,7 @@ export function TradesPage() {
     const error = useAppSelector(selectTradesError);
 
     const dateFormat = useAppSelector((state) => state.settings.dateFormat);
+    const compactMode = useAppSelector((state) => state.settings.compactMode);
 
     // Filters and sorting.
 
@@ -152,6 +154,11 @@ export function TradesPage() {
                 )
             ) : trades.length === 0 ? (
                 <div className="trades-page__notice">
+                    <ClipboardList
+                        className="trades-page__empty-icon"
+                        size={32}
+                        aria-hidden="true"
+                    />
                     <h3>No trades yet</h3>
 
                     <p>Record your first completed trade to start your journal.</p>
@@ -212,7 +219,11 @@ export function TradesPage() {
                             <>
                                 {/* Paginated trades table */}
 
-                                <TradesTable trades={visibleTrades} dateFormat={dateFormat} />
+                                <TradesTable
+                                    trades={visibleTrades}
+                                    dateFormat={dateFormat}
+                                    compactMode={compactMode}
+                                />
 
                                 {/* Pagination */}
 

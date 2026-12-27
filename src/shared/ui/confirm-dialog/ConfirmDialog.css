@@ -4,10 +4,10 @@
     max-height: calc(100dvh - 32px);
     box-sizing: border-box;
     padding: 0;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 16px;
-    background: #0f172a;
-    color: #f8fafc;
+    background: var(--color-surface);
+    color: var(--color-text);
     text-align: left;
     box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
 }
@@ -23,14 +23,14 @@
 
 .confirm-dialog__content h2 {
     margin: 0 0 12px;
-    color: #f8fafc;
+    color: var(--color-text);
     font-size: 22px;
     font-weight: 600;
 }
 
 .confirm-dialog__content p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 14px;
     line-height: 1.6;
 }
@@ -64,13 +64,13 @@
 }
 
 .confirm-dialog__button--cancel {
-    border-color: #334155;
-    background: #1e293b;
-    color: #f8fafc;
+    border-color: var(--color-control-border);
+    background: var(--color-surface-hover);
+    color: var(--color-text);
 }
 
 .confirm-dialog__button--cancel:hover:not(:disabled) {
-    background: #334155;
+    background: var(--color-control-border);
 }
 
 .confirm-dialog__button--danger {
@@ -83,7 +83,7 @@
 }
 
 .confirm-dialog__button:focus-visible {
-    outline: 2px solid #93c5fd;
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
 }
 

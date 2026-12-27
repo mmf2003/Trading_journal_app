@@ -4,7 +4,7 @@
     gap: 24px;
     width: 100%;
     text-align: left;
-    color: #f8fafc;
+    color: var(--color-text);
 }
 
 .settings-page,
@@ -21,14 +21,14 @@
 
 .settings-page__heading h2 {
     margin: 0 0 8px;
-    color: #f8fafc;
+    color: var(--color-text);
     font-size: 26px;
     font-weight: 600;
 }
 
 .settings-page p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 1.6;
 }
@@ -39,10 +39,10 @@
     justify-content: center;
     gap: 8px;
     padding: 11px 16px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 8px;
-    background: #1e293b;
-    color: #cbd5e1;
+    background: var(--color-surface-hover);
+    color: var(--color-label);
     font: inherit;
     font-size: 13px;
     cursor: pointer;
@@ -50,29 +50,8 @@
 }
 
 .settings-reset:hover {
-    background: #334155;
+    background: var(--color-control-border);
     color: #ffffff;
-}
-
-.settings-status {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
-    border: 1px solid rgba(34, 197, 94, 0.2);
-    border-radius: 10px;
-    background: rgba(34, 197, 94, 0.06);
-    color: #4ade80;
-}
-
-.settings-status strong {
-    font-size: 14px;
-}
-
-.settings-status p {
-    margin-top: 3px;
-    color: #86a997;
-    font-size: 12px;
 }
 
 .settings-grid {
@@ -84,7 +63,7 @@
 .settings-card {
     min-width: 0;
     padding: 24px;
-    border: 1px solid #263244;
+    border: 1px solid var(--color-border);
     border-radius: 12px;
     background: #111827;
 }
@@ -117,7 +96,7 @@
 }
 
 .settings-field label {
-    color: #cbd5e1;
+    color: var(--color-label);
     font-size: 13px;
     font-weight: 500;
 }
@@ -128,11 +107,11 @@
     min-width: 0;
     height: 44px;
     padding: 0 12px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 8px;
     outline: none;
-    background: #0f172a;
-    color: #f8fafc;
+    background: var(--color-surface);
+    color: var(--color-text);
     font: inherit;
     font-size: 14px;
     color-scheme: dark;
@@ -170,7 +149,7 @@
     padding: 0;
     border: none;
     border-radius: 20px;
-    background: #334155;
+    background: var(--color-control-border);
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -187,7 +166,7 @@
 }
 
 .settings-switch--active {
-    background: #2563eb;
+    background: var(--color-primary);
 }
 
 .settings-switch--active span {
@@ -211,19 +190,19 @@
     flex-direction: column;
     gap: 8px;
     padding: 16px;
-    border: 1px solid #263244;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: #0f172a;
+    background: var(--color-surface);
 }
 
 .settings-preview__grid span {
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 12px;
 }
 
 .settings-preview__grid strong {
     overflow-wrap: anywhere;
-    color: #f8fafc;
+    color: var(--color-text);
     font-size: 16px;
     font-weight: 600;
 }
@@ -251,4 +230,14 @@
     .settings-preview__grid {
         grid-template-columns: 1fr;
     }
+}
+
+.settings-field input:focus-visible,
+.settings-field select:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.settings-toggle-row > div {
+    min-width: 0;
 }

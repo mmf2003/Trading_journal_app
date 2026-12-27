@@ -4,7 +4,7 @@ import { StrictMode } from "react";
 
 import { configureStore } from "@reduxjs/toolkit";
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { Provider } from "react-redux";
 
@@ -18,7 +18,7 @@ import { createTrade } from "../../entities/trade/lib/createTrade";
 
 import { tradesReducer } from "../../entities/trade/model/tradesSlice";
 
-import { settingsReducer } from "../../features/settings/model/settingsSlice";
+import { settingsReducer, setCompactMode } from "../../features/settings/model/settingsSlice";
 
 import { STORAGE_KEYS } from "../../shared/storage";
 
@@ -167,6 +167,37 @@ describe("Advanced trading history", () => {
         cleanup();
 
         localStorage.clear();
+    });
+
+    it("applies compact mode without changing page size, order or trade data", async () => {
+        const store = await setup();
+        const getDensity = () =>
+            screen.getByRole("table", { name: "Trading history" }).getAttribute("data-compact");
+
+        const originalSymbols = visibleSymbols();
+        const originalTrades = store.getState().trades;
+        const scrollRegion = screen.getByRole("region", { name: "Trade table scroll area" });
+
+        expect(scrollRegion.tabIndex).toBe(0);
+        expect(getDensity()).toBe("false");
+
+        // StrictMode and lazy routes may schedule a React commit asynchronously.
+        // Wait for the rendered table, not a reference to a potentially replaced DOM node.
+        await act(async () => {
+            store.dispatch(setCompactMode(true));
+        });
+        await waitFor(() => expect(getDensity()).toBe("true"));
+
+        expect(visibleSymbols()).toEqual(originalSymbols);
+        expect(store.getState().trades).toBe(originalTrades);
+
+        await act(async () => {
+            store.dispatch(setCompactMode(false));
+        });
+        await waitFor(() => expect(getDensity()).toBe("false"));
+
+        expect(visibleSymbols()).toEqual(originalSymbols);
+        expect(store.getState().trades).toBe(originalTrades);
     });
 
     it("displays an expanded table and the first ten trades", async () => {

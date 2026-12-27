@@ -7,6 +7,7 @@ import type { DateFormat } from "../../../features/settings/model/types";
 interface TradesTableProps {
     trades: readonly Trade[];
     dateFormat: DateFormat;
+    compactMode?: boolean;
 }
 
 const dateFormats: Record<DateFormat, string> = {
@@ -42,7 +43,7 @@ function formatDuration(minutes: number): string {
     return hours > 0 ? `${hours}h ${remainder}m` : `${remainder}m`;
 }
 
-export function TradesTable({ trades, dateFormat }: TradesTableProps) {
+export function TradesTable({ trades, dateFormat, compactMode = false }: TradesTableProps) {
     return (
         <div
             className="trades-page__table-wrapper"
@@ -50,7 +51,11 @@ export function TradesTable({ trades, dateFormat }: TradesTableProps) {
             aria-label="Trade table scroll area"
             tabIndex={0}
         >
-            <table className="trades-page__table" aria-label="Trading history">
+            <table
+                className="trades-page__table"
+                aria-label="Trading history"
+                data-compact={compactMode}
+            >
                 <thead>
                     <tr>
                         <th scope="col">Symbol</th>

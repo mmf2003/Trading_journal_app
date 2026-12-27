@@ -1,10 +1,10 @@
 .equity-curve {
     min-width: 0;
     padding: 20px;
-    border: 1px solid #243249;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: #0f172a;
-    color: #f8fafc;
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 .equity-curve h3 {
@@ -15,7 +15,7 @@
 
 .equity-curve p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 1.5;
 }
@@ -26,11 +26,11 @@
     gap: 16px;
     padding: 16px 0;
     margin: 16px 0;
-    border-block: 1px solid #243249;
+    border-block: 1px solid var(--color-border);
 }
 
 .equity-curve__summary dt {
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 12px;
 }
 
@@ -55,7 +55,7 @@
 
 .equity-curve__note {
     padding-top: 12px;
-    border-top: 1px solid #243249;
+    border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 720px) {

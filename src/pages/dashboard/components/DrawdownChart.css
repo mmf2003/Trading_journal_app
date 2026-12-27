@@ -1,10 +1,10 @@
 .drawdown-chart {
     min-width: 0;
     padding: 20px;
-    border: 1px solid #243249;
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    background: #0f172a;
-    color: #f8fafc;
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 
 .drawdown-chart__header {
@@ -23,7 +23,7 @@
 
 .drawdown-chart p {
     margin: 0;
-    color: #94a3b8;
+    color: var(--color-muted);
     font-size: 13px;
     line-height: 1.5;
 }
@@ -32,9 +32,9 @@
     display: inline-flex;
     padding: 3px;
     gap: 3px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-control-border);
     border-radius: 8px;
-    background: #020617;
+    background: var(--color-bg);
 }
 
 .drawdown-chart__switch button {
@@ -42,15 +42,15 @@
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #94a3b8;
+    color: var(--color-muted);
     font: inherit;
     font-size: 12px;
     cursor: pointer;
 }
 
 .drawdown-chart__switch button[aria-pressed="true"] {
-    background: #334155;
-    color: #f8fafc;
+    background: var(--color-control-border);
+    color: var(--color-text);
 }
 
 .drawdown-chart__switch button:focus-visible {
@@ -69,13 +69,13 @@
     gap: 16px;
     padding: 16px 0;
     margin: 16px 0;
-    border-block: 1px solid #243249;
+    border-block: 1px solid var(--color-border);
 }
 
 .drawdown-chart__summary dt,
 .drawdown-chart__summary small {
     font-size: 12px;
-    color: #94a3b8;
+    color: var(--color-muted);
 }
 
 .drawdown-chart__summary dd {
@@ -108,7 +108,7 @@
 
 .drawdown-chart__note {
     padding-top: 12px;
-    border-top: 1px solid #243249;
+    border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 900px) {

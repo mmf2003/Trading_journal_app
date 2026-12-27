@@ -1,8 +1,9 @@
-import { lazy } from "react";
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { lazy, useEffect } from "react";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 
 import { MainLayout } from "../layouts/MainLayout";
 import { PageContent } from "./PageContent";
+import { getDocumentTitle } from "./routeTitles";
 
 // Each route loads its JavaScript and CSS on demand. Keep the shell eager.
 const DashboardPage = lazy(() =>
@@ -58,6 +59,12 @@ const RegisterPage = lazy(() =>
 );
 
 export function AppRouter() {
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        document.title = getDocumentTitle(pathname);
+    }, [pathname]);
+
     return (
         <Routes>
             <Route
