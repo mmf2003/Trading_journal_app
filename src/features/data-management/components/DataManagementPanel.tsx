@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { Database, Download, Upload } from "lucide-react";
+import { Database, Download, Upload, FlaskConical } from "lucide-react";
 
 import { useAppDispatch, useAppSelector, useAppStore } from "../../../app/store/hooks";
 import { selectTradesLoading } from "../../../entities/trade/model/selectors";
@@ -14,6 +14,7 @@ import {
     restoreJournal,
     type ImportPlan,
 } from "../lib/journalBackup";
+import { createDemoBackup, DEMO_ACCOUNT_ID } from "../lib/demoBackup";
 import { tradesToCsv } from "../lib/tradesCsv";
 import { downloadFile } from "../lib/downloadFile";
 
@@ -51,6 +52,7 @@ export function DataManagementPanel() {
     const [plan, setPlan] = useState<ImportPlan | null>(null);
     const [filename, setFilename] = useState("");
     const [includeSettings, setIncludeSettings] = useState(false);
+    const [isDemoPlan, setIsDemoPlan] = useState(false);
     const local = env.apiMode === "local";
     const disabled = busy || tradesLoading || strategiesLoading || !local;
 
@@ -111,13 +113,35 @@ export function DataManagementPanel() {
         }
     }
 
+    function clearPreview() {
+        setPlan(null);
+        setFilename("");
+        setIncludeSettings(false);
+        setIsDemoPlan(false);
+    }
+
+    function previewDemo() {
+        if (!begin()) return;
+        clearPreview();
+        try {
+            const currentSettings = store.getState().settings;
+            const backup = createDemoBackup(currentSettings);
+            const prepared = prepareJournalImport(serializeBackup(backup), currentSettings);
+            setPlan(prepared);
+            setFilename("Synthetic demo dataset (v1)");
+            setIsDemoPlan(true);
+        } catch (error) {
+            setError(message(error));
+        } finally {
+            end();
+        }
+    }
+
     async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0];
         event.target.value = "";
         if (!file || !begin()) return;
-        setPlan(null);
-        setFilename("");
-        setIncludeSettings(false);
+        clearPreview();
         try {
             checkBackupSize(file.size);
             const text = await readFile(file);
@@ -137,21 +161,17 @@ export function DataManagementPanel() {
             const result = await restoreJournal(
                 plan,
                 store.getState().settings,
-                includeSettings,
+                !isDemoPlan && includeSettings,
                 canCommit,
             );
             dispatch(journalRestored(result));
             setSuccess(
                 `Import completed: ${plan.tradesToAdd.length} trades and ${plan.strategiesToAdd.length} strategies added. Existing records kept.`,
             );
-            setPlan(null);
-            setFilename("");
-            setIncludeSettings(false);
+            clearPreview();
         } catch (error) {
             // A new preview is required after any failed import.
-            setPlan(null);
-            setFilename("");
-            setIncludeSettings(false);
+            clearPreview();
             setError(message(error));
         } finally {
             end();
@@ -206,32 +226,47 @@ export function DataManagementPanel() {
                         onChange={(event) => void chooseFile(event)}
                     />
                 </label>
-                {plan && (
-                    <div className="data-management__preview" aria-label="Import preview">
-                        <h4>Import preview</h4>
-                        <p>{filename}</p>
-                        <dl>
-                            <div>
-                                <dt>Trades to add</dt>
-                                <dd>{plan.tradesToAdd.length}</dd>
-                            </div>
-                            <div>
-                                <dt>Trades skipped</dt>
-                                <dd>{plan.skippedTrades}</dd>
-                            </div>
-                            <div>
-                                <dt>Strategies to add</dt>
-                                <dd>{plan.strategiesToAdd.length}</dd>
-                            </div>
-                            <div>
-                                <dt>Strategies skipped</dt>
-                                <dd>{plan.skippedStrategies}</dd>
-                            </div>
-                            <div>
-                                <dt>Screenshots to add</dt>
-                                <dd>{plan.screenshotsToAdd}</dd>
-                            </div>
-                        </dl>
+            </section>
+            <section className="data-management__option">
+                <h4>Demo data</h4>
+                <p>
+                    Explore the journal with 40 synthetic trades and 3 example strategies in account{" "}
+                    {DEMO_ACCOUNT_ID} (USD). Existing records and settings are preserved. Demo
+                    trades appear in history; select the demo account for separate analytics.
+                </p>
+                <button type="button" disabled={disabled} onClick={previewDemo}>
+                    <FlaskConical size={16} aria-hidden="true" /> Preview demo data
+                </button>
+            </section>
+            {plan && (
+                <div className="data-management__preview" aria-label="Import preview">
+                    <h4>Import preview</h4>
+                    <p>{filename}</p>
+                    <dl>
+                        <div>
+                            <dt>Trades to add</dt>
+                            <dd>{plan.tradesToAdd.length}</dd>
+                        </div>
+                        <div>
+                            <dt>Trades skipped</dt>
+                            <dd>{plan.skippedTrades}</dd>
+                        </div>
+                        <div>
+                            <dt>Strategies to add</dt>
+                            <dd>{plan.strategiesToAdd.length}</dd>
+                        </div>
+                        <div>
+                            <dt>Strategies skipped</dt>
+                            <dd>{plan.skippedStrategies}</dd>
+                        </div>
+                        <div>
+                            <dt>Screenshots to add</dt>
+                            <dd>{plan.screenshotsToAdd}</dd>
+                        </div>
+                    </dl>
+                    {isDemoPlan ? (
+                        <p>Demo data will not change your application settings.</p>
+                    ) : (
                         <label className="data-management__checkbox">
                             <input
                                 type="checkbox"
@@ -242,30 +277,22 @@ export function DataManagementPanel() {
                             Restore settings too ({plan.backup.settings.currency},{" "}
                             {plan.backup.settings.dateFormat})
                         </label>
-                        <div className="data-management__actions">
-                            <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => {
-                                    setPlan(null);
-                                    setFilename("");
-                                    setIncludeSettings(false);
-                                }}
-                            >
-                                Cancel import
-                            </button>
-                            <button
-                                className="data-management__primary"
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => void confirmImport()}
-                            >
-                                Confirm import
-                            </button>
-                        </div>
+                    )}
+                    <div className="data-management__actions">
+                        <button type="button" disabled={busy} onClick={clearPreview}>
+                            Cancel import
+                        </button>
+                        <button
+                            className="data-management__primary"
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => void confirmImport()}
+                        >
+                            Confirm import
+                        </button>
                     </div>
-                )}
-            </section>
+                </div>
+            )}
             {busy && <p role="status">Processing journal data...</p>}
             {error && (
                 <p className="data-management__error" role="alert">

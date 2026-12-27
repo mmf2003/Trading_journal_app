@@ -69,6 +69,7 @@ export function TradesTable({ trades, dateFormat, compactMode = false }: TradesT
                         <th scope="col">Net P&amp;L</th>
                         <th scope="col">R-Multiple</th>
                         <th scope="col">Duration</th>
+                        <th scope="col">Account</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
@@ -110,6 +111,11 @@ export function TradesTable({ trades, dateFormat, compactMode = false }: TradesT
                                 {trade.rMultiple === null ? "—" : `${trade.rMultiple.toFixed(2)} R`}
                             </td>
                             <td>{formatDuration(trade.durationMinutes)}</td>
+                            <td>
+                                {trade.accountId === "default-account"
+                                    ? "Default account"
+                                    : trade.accountId}
+                            </td>
                             <td>
                                 <Link
                                     className="trades-page__button trades-page__button--secondary"

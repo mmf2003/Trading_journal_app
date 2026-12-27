@@ -219,6 +219,8 @@ describe("Advanced trading history", () => {
             }),
         ).toBeTruthy();
 
+        expect(screen.getByRole("columnheader", { name: "Account" })).toBeTruthy();
+        expect(screen.getAllByRole("cell", { name: "Default account" })).toHaveLength(10);
         expect(screen.getByText("12 of 12 trades")).toBeTruthy();
 
         expect(screen.getByText("Page 1 of 2")).toBeTruthy();

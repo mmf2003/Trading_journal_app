@@ -13,6 +13,11 @@ import { env } from "../../../shared/config/env";
 import { STORAGE_KEYS } from "../../../shared/storage";
 import { SettingsPage } from "../../../pages/settings/SettingsPage";
 import { backup, defaultSettings, strategy, trade } from "../__tests__/fixtures";
+import {
+    selectScopedTrades,
+    selectAnalyticsScopes,
+} from "../../../entities/analytics/model/selectors";
+import { DEMO_ACCOUNT_ID } from "../lib/demoBackup";
 import { downloadFile } from "../lib/downloadFile";
 
 vi.mock("../lib/downloadFile", () => ({ downloadFile: vi.fn() }));
@@ -166,6 +171,7 @@ describe("Data management in Settings", () => {
         expect(panel.getByRole("button", { name: "Export CSV" })).toBeDisabled();
         expect(panel.getByRole("button", { name: "Download JSON backup" })).toBeDisabled();
         expect(panel.getByLabelText("Choose JSON backup")).toBeDisabled();
+        expect(panel.getByRole("button", { name: "Preview demo data" })).toBeDisabled();
     });
 
     it("disables data operations while a request is pending", async () => {
@@ -175,5 +181,87 @@ describe("Data management in Settings", () => {
             expect(panel.getByRole("button", { name: "Export CSV" })).toBeDisabled(),
         );
         expect(panel.getByLabelText("Choose JSON backup")).toBeDisabled();
+        expect(panel.getByRole("button", { name: "Preview demo data" })).toBeDisabled();
+    });
+
+    it("previews demo data without writes and cancels", () => {
+        const { panel } = setup();
+        fireEvent.click(panel.getByRole("button", { name: "Preview demo data" }));
+        expect(panel.getByText("Synthetic demo dataset (v1)")).toBeInTheDocument();
+        expect(panel.getByText("Trades to add").parentElement).toHaveTextContent("40");
+        expect(panel.getByText("Strategies to add").parentElement).toHaveTextContent("3");
+        expect(panel.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(localStorage.length).toBe(0);
+        fireEvent.click(panel.getByRole("button", { name: "Cancel import" }));
+        expect(panel.queryByText("Import preview")).not.toBeInTheDocument();
+        expect(localStorage.length).toBe(0);
+    });
+
+    it("merges demo data, preserves actual records and separates analytics scopes", async () => {
+        const existing = trade("real");
+        const existingStrategy = strategy("real-strategy");
+        const settings = { ...defaultSettings, currency: "EUR", initialBalance: 15000 };
+        const settingsRaw = JSON.stringify(settings);
+        localStorage.setItem(STORAGE_KEYS.TRADES, JSON.stringify([existing]));
+        localStorage.setItem(STORAGE_KEYS.STRATEGIES, JSON.stringify([existingStrategy]));
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, settingsRaw);
+        const { store, panel } = setup();
+        const originalSettings = store.getState().settings;
+
+        fireEvent.click(panel.getByRole("button", { name: "Preview demo data" }));
+        fireEvent.click(panel.getByRole("button", { name: "Confirm import" }));
+        await panel.findByText(/Import completed: 40 trades and 3 strategies/);
+
+        const state = store.getState();
+        expect(state.trades.ids).toHaveLength(41);
+        expect(state.strategies.items).toHaveLength(4);
+        expect(state.trades.entities.real).toEqual(existing);
+        expect(state.strategies.items).toContainEqual(existingStrategy);
+        expect(state.settings).toBe(originalSettings);
+        expect(localStorage.getItem(STORAGE_KEYS.SETTINGS)).toBe(settingsRaw);
+        expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRADES)!)[0]).toEqual(existing);
+        expect(selectAnalyticsScopes(state)).toContainEqual({
+            accountId: DEMO_ACCOUNT_ID,
+            accountCurrency: "USD",
+        });
+        expect(selectScopedTrades(state, "default-account", "USD")).toEqual([existing]);
+        expect(selectScopedTrades(state, DEMO_ACCOUNT_ID, "USD")).toHaveLength(40);
+        expect(selectScopedTrades(state, DEMO_ACCOUNT_ID, "EUR")).toHaveLength(0);
+
+        fireEvent.click(panel.getByRole("button", { name: "Preview demo data" }));
+        expect(panel.getByText("Trades to add").parentElement).toHaveTextContent("0");
+        expect(panel.getByText("Trades skipped").parentElement).toHaveTextContent("40");
+        expect(panel.getByText("Strategies skipped").parentElement).toHaveTextContent("3");
+        fireEvent.click(panel.getByRole("button", { name: "Confirm import" }));
+        await panel.findByText(/Import completed: 0 trades and 0 strategies/);
+        expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.TRADES)!)).toHaveLength(41);
+    });
+
+    it("does not overwrite a changed journal after demo preview", async () => {
+        const { panel } = setup();
+        fireEvent.click(panel.getByRole("button", { name: "Preview demo data" }));
+        const current = JSON.stringify([trade("real")]);
+        localStorage.setItem(STORAGE_KEYS.TRADES, current);
+        fireEvent.click(panel.getByRole("button", { name: "Confirm import" }));
+        expect(await panel.findByRole("alert")).toHaveTextContent("Journal data changed");
+        expect(localStorage.getItem(STORAGE_KEYS.TRADES)).toBe(current);
+    });
+
+    it("does not overwrite corrupted storage when previewing demo data", () => {
+        localStorage.setItem(STORAGE_KEYS.TRADES, "{broken");
+        const { panel } = setup();
+        fireEvent.click(panel.getByRole("button", { name: "Preview demo data" }));
+        expect(panel.getByRole("alert")).toBeInTheDocument();
+        expect(panel.queryByText("Import preview")).not.toBeInTheDocument();
+        expect(localStorage.getItem(STORAGE_KEYS.TRADES)).toBe("{broken");
+    });
+
+    it("can replace a demo preview with a normal backup preview", async () => {
+        const { panel } = setup();
+        fireEvent.click(panel.getByRole("button", { name: "Preview demo data" }));
+        choose(JSON.stringify(backup()));
+        await panel.findByText("journal.json");
+        expect(panel.getByRole("checkbox")).not.toBeChecked();
+        expect(panel.queryByText("Synthetic demo dataset (v1)")).not.toBeInTheDocument();
     });
 });
