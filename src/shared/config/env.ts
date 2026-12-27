@@ -9,7 +9,7 @@ function parsePositiveNumber(value: string | undefined, fallback: number): numbe
 export const env = {
     appName: import.meta.env.VITE_APP_NAME || "Trading Journal",
 
-    appVersion: import.meta.env.VITE_APP_VERSION || "0.1.0",
+    appVersion: import.meta.env.VITE_APP_VERSION || "1.0.0",
 
     apiMode: (import.meta.env.VITE_API_MODE === "remote" ? "remote" : "local") as ApiMode,
 
